@@ -1,0 +1,63 @@
+{
+  "name": "expense_review_result",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "ai_level": {
+        "type": "string",
+        "enum": ["승인", "감액", "증액", "반려", "근거보완필요"],
+        "description": "AI 1차 판정 권고 사항"
+      },
+      "ai_confidence": {
+        "type": "string",
+        "enum": ["높음", "중간", "낮음"],
+        "description": "AI 판정에 대한 신뢰도 수준 (높음/중간/낮음)"
+      },
+      "ai_confidence_reason": {
+        "type": "string",
+        "description": "해당 신뢰도를 부여한 상세 사유 (예: 과거 실적이 없는 신규 사업이므로 사람의 주관적 판단이 필수적임)"
+      },
+      "review_route": {
+        "type": "string",
+        "enum": ["기존업무 추세 검토 루트", "신규업무 검토 루트", "구분확인필요"],
+        "description": "판단에 사용한 리뷰 경로"
+      },
+      "risk_score": {
+        "type": "number",
+        "description": "0~100 사이의 위험도 점수"
+      },
+      "summary_text": {
+        "type": "string",
+        "description": "담당자에게 보여줄 1~2문장의 핵심 요약"
+      },
+      "decision_basis": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "이러한 판정을 내린 핵심 근거 리스트"
+      },
+      "questions": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "현업 부서에 확인해야 할 질의 3개"
+      },
+      "memo_notes": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "AI 내부 분석 메모 및 가드레일 경고문"
+      }
+    },
+    "required": [
+      "ai_level",
+      "ai_confidence",
+      "ai_confidence_reason",
+      "review_route",
+      "risk_score",
+      "summary_text",
+      "decision_basis",
+      "questions",
+      "memo_notes"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,2 @@
+-- Seed file intentionally starts empty.
+-- We will load data from data/budget_requests_stress_test_100.xlsx after schema validation.

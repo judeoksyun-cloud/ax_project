@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>비용계획 협업 검토 시스템</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Samsung Life AX Demo</p>
+          <h1>비용계획 협업 검토 시스템</h1>
+        </div>
+        <div class="topbar-meta">
+          <span id="data-source-chip" class="chip chip-blue">Supabase 학습데이터</span>
+          <span class="date-text">2026년 예산신청 · D5 Prototype</span>
+        </div>
+      </header>
+
+      <section class="workflow-strip" aria-label="workflow">
+        <div class="flow-step active">
+          <span class="flow-icon">1</span>
+          <span>현업 작성</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step active ai">
+          <span class="flow-icon">AI</span>
+          <span>AI 1차 검토</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step active">
+          <span class="flow-icon">2</span>
+          <span>재무관리 1차 검토</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="flow-icon">3</span>
+          <span>현업 보완</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="flow-icon">4</span>
+          <span>재검토</span>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="flow-icon">5</span>
+          <span>확정</span>
+        </div>
+      </section>
+
+      <div class="workspace" id="workspace">
+        <aside class="sidebar">
+          <section class="sidebar-section">
+            <h2>역할 선택</h2>
+            <div class="segmented">
+              <button class="segmented-item">현업담당자</button>
+              <button class="segmented-item is-active">재무관리P</button>
+              <button class="segmented-item">팀리드</button>
+            </div>
+          </section>
+
+          <section class="sidebar-section" id="sidebar-board-panel">
+            <div class="section-header" style="margin-bottom: 12px;">
+                <div>
+                  <h2 style="margin: 0; font-size: 14px; color: var(--muted);">업무 흐름 보드</h2>
+                </div>
+              <span id="board-summary" class="chip chip-gray">0건</span>
+            </div>
+            <div id="workflow-board" class="workflow-board"></div>
+          </section>
+
+          
+
+          
+
+          <section class="sidebar-section">
+            <label class="field-label" for="division-filter">본부/실</label>
+            <select id="division-filter" class="field-select"></select>
+          </section>
+
+          <section class="sidebar-section">
+            <label class="field-label" for="account-filter">계정과목</label>
+            <select id="account-filter" class="field-select"></select>
+          </section>
+
+          <section class="sidebar-section">
+            <label class="field-label" for="request-type-filter">업무유형</label>
+            <select id="request-type-filter" class="field-select">
+              <option value="전체">전체</option>
+              <option value="기존">기존</option>
+              <option value="신규">신규</option>
+            </select>
+          </section>
+        </aside>
+
+        <main class="main-panel">
+          <section class="upload-panel">
+            <div>
+              <p class="panel-title">시연용 예산신청 파일 분석</p>
+              <p class="panel-subtitle">현업 비용신청 파일을 입력한 뒤, 비용건별 또는 일괄 AI 검토를 실행합니다.</p>
+            </div>
+            <div class="upload-actions">
+              <input id="excel-file-input" class="file-input" type="file" accept=".xlsx,.xls" multiple hidden />
+              <button id="file-select-button" class="ghost-button" type="button">현업 비용신청 파일 입력</button>
+              <span id="selected-files-label" class="file-selection-text">선택된 파일 없음</span>
+              <button id="analyze-button" class="primary-button">AI 분석 일괄 실행</button>
+              <button id="reset-button" class="ghost-button">학습데이터로 복귀</button>
+            </div>
+            <div id="bulk-run-panel" class="upload-run-panel" hidden>
+              <div class="upload-run-main">
+                <div class="upload-run-head">
+                  <strong id="bulk-run-title">일괄 실행 대기</strong>
+                  <span id="bulk-run-count" class="chip chip-gray">0 / 0</span>
+                </div>
+                <p id="bulk-run-text" class="upload-run-text">현업 비용신청 파일을 입력하면 이 영역에 일괄 실행 진행 상황이 표시됩니다.</p>
+                <div class="upload-run-progress" aria-hidden="true">
+                  <div id="bulk-run-progress-fill" class="upload-run-progress-fill"></div>
+                </div>
+              </div>
+              <div class="upload-run-actions">
+                <button id="cancel-bulk-run-button" class="ghost-button danger-tone" type="button" hidden>실행 중지</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="activity-panel">
+            <div class="activity-header">
+              <div>
+                <p class="panel-title">실행 로그</p>
+                <p class="panel-subtitle">파싱 → 정규화 → 라우팅 → 레벨링 → 질문 생성</p>
+              </div>
+              <div class="activity-header-meta">
+                <button id="activity-log-toggle-button" class="ghost-button small" type="button" hidden>전체 로그 보기</button>
+                <span id="run-status-chip" class="chip chip-gray">대기</span>
+              </div>
+            </div>
+            <ul id="activity-log" class="activity-log"></ul>
+          </section>
+
+          <section class="table-panel">
+
+            <div id="top-filter-panel" class="top-filter-panel">
+              <div class="top-filters-row">
+                <div class="top-filter-group">
+                  <h2 class="filter-label">AI 분석결과</h2>
+                  <div id="level-filter-list" class="filter-list horizontal"></div>
+                </div>
+                <div class="top-filter-group">
+                  <h2 class="filter-label" style="display: flex; align-items: center; gap: 4px;">
+                    AI 신뢰도
+                    <button id="confidence-info-btn" class="info-button" title="AI 신뢰도 기준 보기">?</button>
+                  </h2>
+                  <div id="confidence-filter-list" class="filter-list horizontal"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI 신뢰도 기준 모달 -->
+            <dialog id="confidence-info-modal" class="info-modal">
+              <div class="modal-header">
+                <h3>AI 신뢰도 기준</h3>
+                <button id="close-info-modal" class="ghost-button small">✕</button>
+              </div>
+              <div class="modal-body">
+                <p class="modal-desc">AI가 예산 적정성을 판단할 때, 그 판단의 확실성을 3단계로 표시합니다.</p>
+                <ul class="confidence-criteria-list">
+                  <li>
+                    <span class="confidence-badge">🟢 높음</span>
+                    <div class="criteria-text">
+                      <strong>수학적 검증 완료</strong>
+                      <p>과거 3~5개년 실적 데이터가 충분하여, AI가 증가율 추이 및 가이드라인을 수치상으로 명확하게 증명할 수 있는 건입니다.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="confidence-badge">🟡 중간</span>
+                    <div class="criteria-text">
+                      <strong>교차 검증 필요</strong>
+                      <p>계산된 수치는 가이드라인 이내에 있으나, 단가 상승 원인(예: 외주 견적서 등)의 적정성을 재무담당자가 서류를 보고 직접 확인해야 하는 건입니다.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="confidence-badge">🔴 낮음</span>
+                    <div class="criteria-text">
+                      <strong>사람의 판단 필수</strong>
+                      <p>과거 실적이 없는 신규 사업이거나 입력된 기대효과가 모호한 경우입니다. AI의 추정보다는 재무담당자의 주관적·정책적 판단이 절대적으로 요구됩니다.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </dialog>
+            <div class="section-header table-header">
+              <div>
+                <h2>신청건 목록</h2>
+                <p id="table-subtitle">위험/보완필요 건이 먼저 보이도록 정렬합니다.</p>
+              </div>
+              <div class="table-tools">
+                <input id="search-input" class="search-input" type="search" placeholder="업무명, 부서명, 계정과목 검색" />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>신청ID</th>
+                    <th>업무유형</th>
+                    <th>부서</th>
+                    <th>담당자</th>
+                    <th>업무명</th>
+                    <th>계정과목</th>
+                    <th>신청금액</th>
+                    <th>신청초과폭</th>
+                    <th>AI 분석결과</th>
+                    <th>AI 신뢰도</th>
+                    <th>상태</th>
+                  </tr>
+                </thead>
+                <tbody id="requests-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="charts-grid">
+            <div class="chart-panel">
+              <div class="section-header compact">
+                <div>
+                  <h2>가용 비용추이</h2>
+                  <p>2024 실적 · 2025 전망 · 2026 신청</p>
+                </div>
+              </div>
+              <div id="trend-chart" class="chart-box"></div>
+            </div>
+
+            <div class="chart-panel">
+              <div class="section-header compact">
+                <div>
+                  <h2>P/Q/F 입력값</h2>
+                  <p>실제 신청서 입력 기준 · 미입력 별도 표시</p>
+                </div>
+              </div>
+              <div id="pqf-chart" class="bar-chart"></div>
+            </div>
+
+            <div class="chart-panel">
+              <div class="section-header compact">
+                <div>
+                  <h2>보완요청 사유 TOP 3</h2>
+                  <p>현재 필터 기준 빈도</p>
+                </div>
+              </div>
+              <div id="issue-chart" class="issue-chart"></div>
+            </div>
+          </section>
+        </main>
+
+        <aside class="detail-slot" aria-label="협업 브리프 영역">
+          <div id="detail-panel" class="detail-panel" hidden>
+            <div class="detail-header">
+              <div class="detail-header-main">
+                <p class="eyebrow">선택 건 협업 브리프</p>
+                <h2 id="detail-title">데이터를 불러오는 중</h2>
+              </div>
+              <div class="detail-header-actions">
+                <button id="detail-ai-run-button" class="primary-button small-button" type="button">AI 검토 실행</button>
+                <button id="detail-close-button" class="ghost-button small detail-close-button" type="button">닫기</button>
+              </div>
+            </div>
+
+            <section class="detail-card">
+              <div class="detail-card-title">AI 검토 상태</div>
+              <div class="detail-status-stack">
+                <strong id="detail-review-status-title" class="detail-status-title">검토전</strong>
+                <p id="detail-review-status-text" class="answer-box">브리프에서 AI 검토 실행을 누르면 결과가 생성됩니다.</p>
+              </div>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">AI 종합 코멘트</div>
+              <p id="detail-answer-text" class="answer-box">선택된 건의 요약 코멘트가 여기에 표시됩니다.</p>
+            </section>
+
+            <div id="detail-review-sections" hidden>
+            <section class="detail-card">
+              <div class="detail-card-title">AI 1차 분석 결과</div>
+              <div class="detail-leveling">
+                <div class="detail-leveling-chip-row">
+                  <span id="detail-route-chip" class="chip chip-blue">-</span>
+                  <div class="detail-meta-row">
+                    <div class="detail-confidence-block">
+                      <span class="detail-confidence-label">AI 분석결과</span>
+                      <span id="detail-analysis-chip" class="chip">-</span>
+                    </div>
+                    <div class="detail-confidence-block">
+                      <span class="detail-confidence-label">AI 신뢰도</span>
+                      <span id="detail-confidence-chip" class="chip">-</span>
+                    </div>
+                  </div>
+                </div>
+                <p id="detail-summary-text" class="detail-summary-text">-</p>
+                <p id="detail-confidence-reason" class="answer-box detail-confidence-reason">-</p>
+              </div>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">AI 판단 근거</div>
+              <ul id="detail-basis-list" class="memo-list"></ul>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">P/Q/F 입력값</div>
+              <div id="detail-pqf-bars" class="detail-bars"></div>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">증가율 비교</div>
+              <div id="detail-metrics-grid" class="metrics-grid"></div>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">재무관리 검토 메모</div>
+              <ul id="detail-memo-list" class="memo-list"></ul>
+              <div class="memo-entry detail-memo-entry">
+                <input id="memo-input" type="text" placeholder="메모를 입력하세요..." />
+                <button id="memo-save-button" class="ghost-button small">등록</button>
+              </div>
+              <div class="detail-review-decision">
+                <label class="field-label" for="finance-decision-select">재무관리 1차 판단</label>
+                <select id="finance-decision-select" class="field-select">
+                  <option value="">선택하세요</option>
+                  <option value="승인">승인</option>
+                  <option value="반려">반려</option>
+                  <option value="증액">증액</option>
+                  <option value="감액">감액</option>
+                  <option value="근거보완필요">근거보완필요</option>
+                </select>
+                <p id="finance-decision-note" class="answer-box">AI 검토 결과를 참고해 재무관리 1차 판단을 선택하세요.</p>
+                <button id="detail-finance-complete-button" class="primary-button success-tone detail-review-submit">재무관리 1차 검토 완료</button>
+              </div>
+            </section>
+
+            <section id="detail-questions-card" class="detail-card">
+              <div class="detail-card-title">현업 보완 요청</div>
+              <ol id="detail-questions-list" class="question-list"></ol>
+            </section>
+
+            <section class="detail-card">
+              <div class="detail-card-title">유사 검토 참고</div>
+              <div id="detail-reference-list" class="reference-list"></div>
+            </section>
+
+            <div class="detail-actions">
+              <button id="detail-send-question-button" class="primary-button secondary-tone">질의 발송</button>
+              <button id="detail-request-update-button" class="ghost-button accent-tone">수정 요청</button>
+              <button id="detail-finalize-button" class="primary-button dark-tone">담당자 확정</button>
+            </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="footer-note">
+        AI는 승인·감액·반려를 확정하지 않으며, 최종 판단은 담당자가 수행합니다.
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="./activity-log-utils.js"></script>
+    <script src="./detail-utils.js"></script>
+    <script src="./workflow-status-utils.js"></script>
+    <script src="./finance-review-utils.js"></script>
+    <script src="./pqf-utils.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
