@@ -40,6 +40,9 @@ const {
   shouldShowActivityLogToggle,
   getActivityLogToggleLabel,
 } = globalThis.ActivityLogUtils || {};
+const {
+  screenQuestionsWithAdversarialAgent,
+} = globalThis.QuestionGuardUtils || {};
 const { normalizeWorkflowStage, matchesWorkflowStage } = globalThis.WorkflowStatusUtils || {};
 const { canCompleteFinanceFirstReview, applyFinanceFirstReview } = globalThis.FinanceReviewUtils || {};
 const { buildPqfFromInputs } = globalThis.PqfUtils || {};
@@ -51,6 +54,37 @@ function isReductionDecision(value) {
 
 function isIncreaseDecision(value) {
   return value === "증액";
+}
+
+function normalizeSeedAiLevel(aiLevel = "", matchedReviewDecision = "", requestType = "") {
+  if (["승인", "감액", "증액", "반려", "근거보완필요"].includes(aiLevel)) {
+    return aiLevel;
+  }
+  if (aiLevel === "정상") return "승인";
+  if (aiLevel === "보완필요") return "근거보완필요";
+  if (aiLevel === "위험" || aiLevel === "중점검토") return "반려";
+  if (aiLevel === "주의" && matchedReviewDecision === "증액") return "증액";
+  if (aiLevel === "주의" && matchedReviewDecision === "삭감" && requestType === "신규") return "근거보완필요";
+  if (aiLevel === "주의" && matchedReviewDecision === "삭감") return "감액";
+  if (matchedReviewDecision === "수용") return "승인";
+  if (matchedReviewDecision === "삭감" && requestType === "신규") return "근거보완필요";
+  if (matchedReviewDecision === "삭감") return "감액";
+  if (matchedReviewDecision === "증액") return "증액";
+  if (matchedReviewDecision === "거절") return "반려";
+  return aiLevel || "검토전";
+}
+
+function deriveSeedAiConfidence({ requestType = "", externalSpend = false, aiLevel = "" } = {}) {
+  if (["낮음", "중간", "높음"].includes(aiLevel)) {
+    return { level: aiLevel, reason: "" };
+  }
+  if (requestType === "신규") {
+    return { level: "낮음", reason: "신규 업무는 과거 실적보다 사업 필요성과 근거 문서 확인 비중이 커 사람 판단 의존도가 높습니다." };
+  }
+  if (externalSpend) {
+    return { level: "중간", reason: "수치 비교는 가능하지만 외부 견적과 계약 조건을 함께 확인해야 해 중간 신뢰도로 봅니다." };
+  }
+  return { level: "높음", reason: "기존 업무의 과거 집행 추이와 신청 증가율을 직접 비교할 수 있어 상대적으로 신뢰도가 높습니다." };
 }
 
 function createBulkRunState() {
@@ -281,7 +315,7 @@ async function loadSupabaseData() {
       limit: "1",
     });
     const latestRunId = runs[0] ? runs[0].id : null;
-    const [requests, reviews, metrics, results] = await Promise.all([
+    const [requests, reviews, metrics, results, workflowEvents] = await Promise.all([
       fetchSupabase("budget_requests", { select: "*", order: "created_at.asc" }),
       fetchSupabase("finance_reviews", { select: "*", order: "created_at.asc" }),
       fetchSupabase("dataset_summary_metrics", { select: "*", order: "created_at.asc" }),
@@ -292,10 +326,21 @@ async function loadSupabaseData() {
             filters: [`agent_run_id=eq.${latestRunId}`],
           })
         : Promise.resolve([]),
+      fetchSupabase("workflow_events", {
+        select: "*",
+        order: "created_at.desc",
+        filters: ["event_type=eq.finance_first_review_completed"],
+      }).catch(() => []),
     ]);
 
     const reviewMap = new Map(reviews.map((item) => [item.budget_request_id, item]));
     const resultMap = new Map(results.map((item) => [item.budget_request_id, item]));
+    const workflowEventMap = new Map();
+    workflowEvents.forEach((event) => {
+      if (!workflowEventMap.has(event.budget_request_id)) {
+        workflowEventMap.set(event.budget_request_id, event);
+      }
+    });
 
     state.summaryMetrics = metrics.reduce((acc, item) => {
       acc[item.metric_name] = item.metric_value_numeric ?? item.metric_value_text ?? "";
@@ -305,6 +350,20 @@ async function loadSupabaseData() {
     state.baseRecords = requests.map((request, index) => {
       const financeReview = reviewMap.get(request.id) || {};
       const agentResult = resultMap.get(request.id) || {};
+      const workflowEvent = workflowEventMap.get(request.id) || {};
+      const workflowPayload = workflowEvent.payload && typeof workflowEvent.payload === "object"
+        ? workflowEvent.payload
+        : {};
+      const externalSpend = isExternalSpend(request.account_name, request.work_name, request.work_description);
+      const normalizedAiLevel = normalizeSeedAiLevel(
+        agentResult.ai_review_level || "",
+        agentResult.matched_review_decision || financeReview.review_decision || "",
+        request.request_type || "",
+      );
+      const derivedConfidence = deriveSeedAiConfidence({
+        requestType: request.request_type || "",
+        externalSpend,
+      });
       return buildRecord(
         {
           testId: request.test_id,
@@ -345,7 +404,9 @@ async function loadSupabaseData() {
         {
           index,
           source: "supabase",
-          aiLevel: agentResult.ai_review_level,
+          aiLevel: normalizedAiLevel,
+          aiConfidence: workflowPayload.ai_confidence || derivedConfidence.level,
+          aiConfidenceReason: workflowPayload.ai_confidence_reason || derivedConfidence.reason,
           reviewRoute: agentResult.review_route,
           riskScore: agentResult.risk_score,
           decisionBasis: coerceStringList(agentResult.decision_basis),
@@ -353,6 +414,9 @@ async function loadSupabaseData() {
           questions: coerceQuestionList(agentResult.generated_questions),
           briefingMarkdown: agentResult.briefing_markdown,
           matchedReviewDecision: agentResult.matched_review_decision,
+          financeDecision: workflowPayload.decision || "",
+          financeReviewedAt: workflowPayload.reviewed_at || workflowEvent.created_at || "",
+          financeMemo: workflowPayload.memo || "",
           agentSource: "supabase_seed",
         },
       );
@@ -566,6 +630,9 @@ async function runAiReviewForRecords(records, { mode = "single" } = {}) {
       const review = await requestAiReview(record, mode === "bulk" ? state.bulkRun.controller.signal : undefined);
       applyReviewResult(record, review);
       if (mode === "bulk") state.bulkRun.completed += 1;
+      if (review.questionGuardStatus === "revised" || record.questionGuardStatus === "revised") {
+        appendLog(`${progressLabel} 질문 검수 완료 (${review.questionGuardRewrittenQuestions?.length || record.questionGuardRewrittenQuestions?.length || 0}건 재작성)`);
+      }
       appendLog(`${progressLabel} ${review.aiLevel} 완료 (${review.referenceCases?.length || 0}건 참고)`);
     } catch (error) {
       if (mode === "bulk" && state.bulkRun.cancelRequested && isAbortError(error)) {
@@ -655,7 +722,16 @@ function applyReviewResult(record, review) {
   record.summaryText = review.summaryText || record.summaryText;
   record.decisionBasis = coerceStringList(review.decisionBasis);
   record.pqf = review.pqf || record.pqf;
-  record.questions = coerceStringList(review.questions).slice(0, 3);
+  const questionGuard = screenQuestionsWithAdversarialAgent
+    ? screenQuestionsWithAdversarialAgent({
+      request: record,
+      review,
+      questions: coerceStringList(review.questions).slice(0, 3),
+    })
+    : { questions: coerceStringList(review.questions).slice(0, 3), guardStatus: "passed", guardSummary: "" };
+  record.questions = questionGuard.questions;
+  record.questionGuardStatus = review.questionGuardStatus || questionGuard.guardStatus;
+  record.questionGuardSummary = review.questionGuardSummary || questionGuard.guardSummary;
   record.memoNotes = coerceStringList(review.memoNotes).slice(0, 4);
   record.referenceCases = Array.isArray(review.referenceCases) ? review.referenceCases.slice(0, 3) : [];
   record.agentSource = review.agentSource || "bizrouter";
@@ -758,6 +834,21 @@ function buildRecord(base, options = {}) {
   const questions = (options.questions && options.questions.length)
     ? options.questions.slice(0, 3)
     : buildQuestions(base, aiLevel, externalSpend, pqf);
+  const questionGuard = screenQuestionsWithAdversarialAgent
+    ? screenQuestionsWithAdversarialAgent({
+      request: base,
+      review: {
+        aiLevel,
+        requestType: base.requestType,
+        accountName: base.accountName,
+        workName: base.workName,
+        workDescription: base.workDescription,
+        budgetDetail: base.budgetDetail,
+      },
+      questions,
+    })
+    : { questions, guardStatus: "passed", guardSummary: "", droppedQuestions: [], rewrittenQuestions: [] };
+  const finalQuestions = questionGuard.questions || questions;
   const aiReviewState = options.aiReviewState || (source === "upload" ? "pending" : "done");
   const reviewRoute = options.reviewRoute || (
     base.requestType === "신규"
@@ -766,9 +857,10 @@ function buildRecord(base, options = {}) {
         ? "기존업무 추세 검토 루트"
         : "구분확인필요"
   );
-  const workflowStatus = deriveWorkflowStatus(source, base.reviewDecision, aiLevel, index);
+  const workflowStatus = deriveWorkflowStatus(source, base.reviewDecision, aiLevel, index, options.financeDecision);
   const summaryText = buildSummaryText(base, aiLevel, requestExcess, cpiExcess, externalSpend);
   const memos = buildMemos(base, aiLevel, requestGrowth, historicalGrowth, requestExcess, cpiExcess, externalSpend, options.decisionBasis);
+  if (options.financeMemo) memos.unshift(options.financeMemo);
   const decisionBasis = (Array.isArray(options.decisionBasis) && options.decisionBasis.length)
     ? options.decisionBasis.slice(0, 4)
     : buildDecisionBasis(base, aiLevel, requestGrowth, historicalGrowth, requestExcess, cpiExcess, externalSpend);
@@ -804,6 +896,8 @@ function buildRecord(base, options = {}) {
     cpiExcess,
     aiReviewState,
     aiLevel,
+    aiConfidence: options.aiConfidence || "",
+    aiConfidenceReason: options.aiConfidenceReason || "",
     reviewRoute,
     riskScore,
     reviewDecision: base.reviewDecision || "",
@@ -815,8 +909,12 @@ function buildRecord(base, options = {}) {
     summaryText,
     decisionBasis,
     pqf,
-    questions,
-    memoNotes: memos,
+    questions: finalQuestions,
+    questionGuardStatus: questionGuard.guardStatus,
+    questionGuardSummary: questionGuard.guardSummary,
+    questionGuardDroppedQuestions: questionGuard.droppedQuestions,
+    questionGuardRewrittenQuestions: questionGuard.rewrittenQuestions,
+    memoNotes: memos.slice(0, 5),
     referenceCases: options.referenceCases || [],
     growthBasis: options.growthBasis || "",
     agentSource: options.agentSource || (source === "upload" ? "pending" : "supabase_seed"),
@@ -1035,8 +1133,9 @@ function deriveTrendSeries(actual2024, forecast2025, requestAmount) {
   ];
 }
 
-function deriveWorkflowStatus(source, reviewDecision, aiLevel, index) {
+function deriveWorkflowStatus(source, reviewDecision, aiLevel, index, financeDecision = "") {
   if (source === "upload") return "AI 검토완료";
+  if (financeDecision) return "재무관리 검토완료";
   if (reviewDecision === "수용") return index % 4 === 0 ? "AI 검토완료" : "확정";
   if (isReductionDecision(reviewDecision)) return index % 2 === 0 ? "현업 보완요청" : "재무관리 검토중";
   if (isIncreaseDecision(reviewDecision)) return index % 2 === 0 ? "재무관리 검토중" : "확정";
@@ -1512,7 +1611,23 @@ function renderDetail(record) {
   if (elements.detailConfidenceChip) elements.detailConfidenceChip.innerHTML = renderConfidenceLight(record.aiConfidence) + " " + escapeHtml(record.aiConfidence || "-");
   if (elements.detailConfidenceReason) elements.detailConfidenceReason.textContent = record.aiConfidenceReason || "-";
   elements.detailSummaryText.textContent = record.summaryText;
-  elements.detailBasisList.innerHTML = (record.decisionBasis || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  function translateBasisTerms(text) {
+    if (!text) return text;
+    return text
+      .replace(/requested_amount/g, "25년 신청금액")
+      .replace(/actual_2024/g, "24년 실적")
+      .replace(/forecast_2025/g, "25년 전망")
+      .replace(/requestGrowth/g, "신청 증가율")
+      .replace(/historicalGrowth/g, "과거 평균 증가율")
+      .replace(/benchmarkValue/g, "기준 인상률(가이드라인)")
+      .replace(/reference_cases/g, "과거 유사 사례")
+      .replace(/externalSpend/g, "외부 지출 여부")
+      .replace(/requestExcess/g, "신청 초과폭")
+      .replace(/cpiExcess/g, "물가상승률 초과폭");
+  }
+
+  elements.detailBasisList.innerHTML = (record.decisionBasis || []).map((item) => `<li>${escapeHtml(translateBasisTerms(item))}</li>`).join("");
+
   elements.detailPqfBars.innerHTML = renderPqfRows(record.pqf);
   elements.detailMetricsGrid.innerHTML = buildDetailMetricBoxes(record);
   elements.detailMemoList.innerHTML = (record.memoNotes || [])

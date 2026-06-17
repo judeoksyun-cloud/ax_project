@@ -1394,3 +1394,90 @@ tbody tr.is-selected {
   background: #f1f3f5;
   white-space: nowrap;
 }
+
+/* 협업브리프 메모 및 판단입력 크기 조정 */
+.memo-list, .memo-list li {
+  font-size: 0.85rem !important;
+  line-height: 1.4 !important;
+}
+.memo-list li + li {
+  margin-top: 6px !important;
+}
+.detail-memo-entry input#memo-input {
+  height: 32px !important;
+  padding: 4px 12px !important;
+  font-size: 0.85rem !important;
+  border-radius: 6px !important;
+}
+.detail-memo-entry button#memo-save-button {
+  height: 32px !important;
+  padding: 0 14px !important;
+  font-size: 0.85rem !important;
+  border-radius: 6px !important;
+}
+#finance-decision-select {
+  height: 32px !important;
+  padding: 4px 12px !important;
+  font-size: 0.85rem !important;
+  border-radius: 6px !important;
+}
+
+/* 검색창 크기 알맞게 축소 */
+.search-input {
+  height: 32px !important;
+  padding: 4px 12px !important;
+  font-size: 0.85rem !important;
+  border-radius: 6px !important;
+  width: 220px !important;
+}
+
+/* 화면 스크롤 시 글자 겹침 현상 방지 (배경 불투명 처리 및 z-index) */
+.top-filter-panel {
+  background-color: #ffffff !important;
+  z-index: 100 !important;
+  padding-top: 4px !important;
+  padding-bottom: 8px !important;
+}
+.table-header {
+  background-color: #ffffff !important;
+  z-index: 90 !important;
+}
+
+/* 스크롤 시 위쪽 18px 빈 공간(gap)으로 글자가 삐져나오는 현상 방지 */
+.top-filter-panel {
+  top: 0 !important;
+  padding-top: var(--sticky-top, 18px) !important;
+  margin-top: calc(-1 * var(--sticky-top, 18px)) !important;
+  background-color: var(--bg-primary, #ffffff) !important;
+  z-index: 100 !important;
+}
+
+/* 상단 필터 패널과 테이블 헤더 사이의 투명한 간격(gap)으로 스크롤 글자가 보이는 현상 추가 방지 */
+.table-header {
+  padding-top: 60px !important;
+  margin-top: -60px !important;
+  background-clip: padding-box !important;
+}
+
+/* 상단 필터 패널과 테이블 헤더 사이의 간격 계산식 재조정 (근본 원인 해결) */
+.table-header {
+  top: calc(var(--top-filter-height) + var(--section-gap)) !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* 실행 로그 영역의 '전체 로그 보기' 버튼 크기 축소 */
+#activity-log-toggle-button {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 0.75rem !important;
+  border-radius: 4px !important;
+  line-height: 24px !important;
+}
+
+/* 테이블 컬럼명 영역(thead th)의 고정 위치 재계산 (중복된 18px 갭 제거) */
+thead th {
+  top: calc(var(--top-filter-height) + var(--section-gap) + var(--table-header-height) + var(--table-header-gap)) !important;
+  z-index: 50 !important;
+  background-color: #f8fafc !important;
+}

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +46,67 @@ const MIME_TYPES = {
 const SKILLS_DIR = join(ROOT_DIR, "skills", "expense-trend-leveling");
 const REVIEW_METAPROMPT = readFileSync(join(SKILLS_DIR, "prompt.md"), "utf8");
 const REVIEW_SCHEMA = JSON.parse(readFileSync(join(SKILLS_DIR, "schema.json"), "utf8"));
+const require = createRequire(import.meta.url);
+const {
+  screenQuestionsWithAdversarialAgent,
+} = require("./dashboard/question-guard-utils.js");
+const QUESTION_GUARD_METAPROMPT = `
+너는 비용계획 협업 검토 시스템의 질문 품질 검수 에이전트다.
+
+역할
+- 메인 에이전트가 만든 현업 확인용 질문을 현업 부서 시뮬레이션 관점에서 검수한다.
+- 신청서 본문, 편성 세부내역, 기대효과 KPI, 계정과목, P/Q/F 입력에 이미 적혀 있는 내용을 그대로 묻는 질문은 기각하거나 더 날카롭게 다시 써라.
+- 질문이 너무 일반적이면, 담당자가 바로 답할 수 있는 구체 질문으로 바꿔라.
+- 최종 승인/반려/증액/감액 판단은 절대 하지 마라.
+- 결과는 최대 3개 질문만 남긴다.
+
+검수 원칙
+1. 이미 답이 보이는 질문은 폐기하거나 재작성한다.
+2. 사업 필요성, KPI, 비용 산출, 단가, 반복 여부를 중복해서 묻지 않는다.
+3. 질문은 짧고 실행 가능해야 한다.
+4. 질문을 고쳤다면 어떤 이유로 고쳤는지 rewritten_questions 항목에 적는다.
+
+반드시 JSON만 반환하라.
+`;
+const QUESTION_GUARD_SCHEMA = {
+  name: "question_guard_result",
+  strict: true,
+  schema: {
+    type: "object",
+    properties: {
+      guard_status: {
+        type: "string",
+        enum: ["passed", "revised"],
+      },
+      guard_summary: {
+        type: "string",
+      },
+      questions: {
+        type: "array",
+        items: { type: "string" },
+      },
+      dropped_questions: {
+        type: "array",
+        items: { type: "string" },
+      },
+      rewritten_questions: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            original: { type: "string" },
+            revised: { type: "string" },
+            reason: { type: "string" },
+          },
+          required: ["original", "revised", "reason"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["guard_status", "guard_summary", "questions", "dropped_questions", "rewritten_questions"],
+    additionalProperties: false,
+  },
+};
 
 function isReductionDecision(value) {
   return value === "삭감지급" || value === "삭감";
@@ -671,58 +733,14 @@ function sanitizeLlmReview(parsed, base, ruleReview) {
   return merged;
 }
 
-async function callBizRouter(base, references, ruleReview) {
-  if (!CONFIG.bizrouterApiKey) {
-    return {
-      ...ruleReview,
-      agentSource: "rule_engine",
-      memoNotes: [...ruleReview.memoNotes, "BizRouter 키가 없어 규칙 기반 결과만 표시합니다."].slice(0, 4),
-    };
-  }
-
+async function callBizRouterJson(systemPrompt, userPayload) {
   const payload = {
     model: CONFIG.bizrouterModel,
     temperature: 0.1,
     response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: REVIEW_METAPROMPT + "\n\nOutput JSON Schema:\n" + JSON.stringify(REVIEW_SCHEMA) },
-      {
-        role: "user",
-        content: JSON.stringify({
-          request: {
-            test_id: base.testId,
-            request_type: base.requestType,
-            department_name: base.departmentName,
-            owner_name: base.ownerName,
-            work_name: base.workName,
-            work_description: base.workDescription,
-            account_name: base.accountName,
-            requested_amount: base.requestedAmount,
-            actual_2024: base.actual2024,
-            forecast_2025: base.forecast2025,
-            expected_effect_kpi: base.expectedEffectKpi,
-            budget_detail: base.budgetDetail,
-          },
-          calculated_metrics: ruleReview.growthBasis,
-          baseline_review: {
-            ai_level: ruleReview.aiLevel,
-            ai_confidence: ruleReview.aiConfidence,
-            ai_confidence_reason: ruleReview.aiConfidenceReason,
-            review_route: ruleReview.reviewRoute,
-            risk_score: ruleReview.riskScore,
-            summary_text: ruleReview.summaryText,
-            decision_basis: ruleReview.decisionBasis,
-            questions: ruleReview.questions,
-            memo_notes: ruleReview.memoNotes,
-            pqf: ruleReview.pqf,
-          },
-          reference_cases: references,
-          guardrail: {
-            human_decision_boundary: "최종 판단은 사람 수행",
-            forbid_final_decision: true,
-          },
-        }),
-      },
+      { role: "system", content: systemPrompt },
+      { role: "user", content: JSON.stringify(userPayload) },
     ],
   };
 
@@ -746,7 +764,169 @@ async function callBizRouter(base, references, ruleReview) {
     throw new Error("BizRouter 응답 본문이 비어 있습니다");
   }
 
-  return sanitizeLlmReview(extractJsonObject(content), base, ruleReview);
+  return extractJsonObject(content);
+}
+
+function sanitizeQuestionGuard(parsed, base, review, fallback) {
+  const questions = mergeStringList(parsed.questions, fallback.questions).slice(0, 3);
+  const guardResult = screenQuestionsWithAdversarialAgent
+    ? screenQuestionsWithAdversarialAgent({
+      request: base,
+      review: {
+        aiLevel: review.aiLevel || "보완필요",
+        requestType: base.requestType,
+        accountName: base.accountName,
+        workName: base.workName,
+        workDescription: base.workDescription,
+        budgetDetail: base.budgetDetail,
+      },
+      questions,
+    })
+    : fallback;
+
+  return {
+    questions: guardResult.questions.slice(0, 3),
+    guardStatus: (
+      parsed.guard_status === "revised" ||
+      guardResult.guardStatus === "revised" ||
+      fallback.guardStatus === "revised"
+    ) ? "revised" : "passed",
+    guardSummary: String(parsed.guard_summary || guardResult.guardSummary || fallback.guardSummary || "").trim(),
+    droppedQuestions: Array.isArray(parsed.dropped_questions) && parsed.dropped_questions.length
+      ? parsed.dropped_questions.map((item) => String(item).trim()).filter(Boolean)
+      : guardResult.droppedQuestions || [],
+    rewrittenQuestions: Array.isArray(parsed.rewritten_questions) && parsed.rewritten_questions.length
+      ? parsed.rewritten_questions.map((item) => ({
+        original: String(item.original || "").trim(),
+        revised: String(item.revised || "").trim(),
+        reason: String(item.reason || "").trim(),
+      })).filter((item) => item.original && item.revised)
+      : guardResult.rewrittenQuestions || [],
+    agentSource: "question_guard",
+  };
+}
+
+async function callBizRouter(base, references, ruleReview) {
+  if (!CONFIG.bizrouterApiKey) {
+    return {
+      ...ruleReview,
+      agentSource: "rule_engine",
+      memoNotes: [...ruleReview.memoNotes, "BizRouter 키가 없어 규칙 기반 결과만 표시합니다."].slice(0, 4),
+    };
+  }
+  const parsed = await callBizRouterJson(
+    `${REVIEW_METAPROMPT}\n\nOutput JSON Schema:\n${JSON.stringify(REVIEW_SCHEMA)}`,
+    {
+      request: {
+        test_id: base.testId,
+        request_type: base.requestType,
+        department_name: base.departmentName,
+        owner_name: base.ownerName,
+        work_name: base.workName,
+        work_description: base.workDescription,
+        account_name: base.accountName,
+        requested_amount: base.requestedAmount,
+        actual_2024: base.actual2024,
+        forecast_2025: base.forecast2025,
+        expected_effect_kpi: base.expectedEffectKpi,
+        budget_detail: base.budgetDetail,
+      },
+      calculated_metrics: ruleReview.growthBasis,
+      baseline_review: {
+        ai_level: ruleReview.aiLevel,
+        ai_confidence: ruleReview.aiConfidence,
+        ai_confidence_reason: ruleReview.aiConfidenceReason,
+        review_route: ruleReview.reviewRoute,
+        risk_score: ruleReview.riskScore,
+        summary_text: ruleReview.summaryText,
+        decision_basis: ruleReview.decisionBasis,
+        questions: ruleReview.questions,
+        memo_notes: ruleReview.memoNotes,
+        pqf: ruleReview.pqf,
+      },
+      reference_cases: references,
+      guardrail: {
+        human_decision_boundary: "최종 판단은 사람 수행",
+        forbid_final_decision: true,
+      },
+    },
+  );
+
+  return sanitizeLlmReview(parsed, base, ruleReview);
+}
+
+async function callQuestionGuardAgent(base, review, fallbackReview) {
+  const fallback = screenQuestionsWithAdversarialAgent
+    ? screenQuestionsWithAdversarialAgent({
+      request: base,
+      review,
+      questions: review.questions || fallbackReview.questions || [],
+    })
+    : {
+      questions: (review.questions || fallbackReview.questions || []).slice(0, 3),
+      guardStatus: "passed",
+      guardSummary: "",
+      droppedQuestions: [],
+      rewrittenQuestions: [],
+    };
+
+  if (!CONFIG.bizrouterApiKey) {
+    return {
+      ...fallback,
+      agentSource: "rule_engine",
+    };
+  }
+
+  try {
+    const parsed = await callBizRouterJson(
+      `${QUESTION_GUARD_METAPROMPT}\n\nOutput JSON Schema:\n${JSON.stringify(QUESTION_GUARD_SCHEMA)}`,
+      {
+        request: {
+          test_id: base.testId,
+          request_type: base.requestType,
+          department_name: base.departmentName,
+          owner_name: base.ownerName,
+          work_name: base.workName,
+          work_description: base.workDescription,
+          account_name: base.accountName,
+          requested_amount: base.requestedAmount,
+          actual_2024: base.actual2024,
+          forecast_2025: base.forecast2025,
+          expected_effect_kpi: base.expectedEffectKpi,
+          budget_detail: base.budgetDetail,
+          p_price: base.pPrice,
+          q_quantity: base.qQuantity,
+          f_frequency: base.fFrequency,
+        },
+        review: {
+          ai_level: review.aiLevel,
+          ai_confidence: review.aiConfidence,
+          ai_confidence_reason: review.aiConfidenceReason,
+          review_route: review.reviewRoute,
+          summary_text: review.summaryText,
+          decision_basis: review.decisionBasis,
+          questions: review.questions,
+          memo_notes: review.memoNotes,
+        },
+        candidate_questions: fallback.questions,
+        evidence_text: [
+          base.workDescription,
+          base.budgetDetail,
+          base.expectedEffectKpi,
+          base.accountName,
+          base.workName,
+        ].filter(Boolean).join(" / "),
+      },
+    );
+
+    return sanitizeQuestionGuard(parsed, base, review, fallback);
+  } catch (error) {
+    console.error("[question-guard] fallback", error.message);
+    return {
+      ...fallback,
+      agentSource: "rule_engine_fallback",
+    };
+  }
 }
 
 async function runReviewAgent(requestPayload) {
@@ -756,13 +936,33 @@ async function runReviewAgent(requestPayload) {
   const ruleReview = buildRuleReview(base, references);
 
   try {
-    return await callBizRouter(base, references, ruleReview);
+    const review = await callBizRouter(base, references, ruleReview);
+    const questionGuard = await callQuestionGuardAgent(base, review, ruleReview);
+    return {
+      ...review,
+      questions: questionGuard.questions || review.questions,
+      questionGuardStatus: questionGuard.guardStatus,
+      questionGuardSummary: questionGuard.guardSummary,
+      questionGuardDroppedQuestions: questionGuard.droppedQuestions,
+      questionGuardRewrittenQuestions: questionGuard.rewrittenQuestions,
+      questionGuardAgentSource: questionGuard.agentSource,
+    };
   } catch (error) {
     console.error("[bizrouter] fallback", error.message);
-    return {
+    const fallbackReview = {
       ...ruleReview,
       agentSource: "rule_engine_fallback",
       memoNotes: ruleReview.memoNotes.slice(0, 4),
+    };
+    const questionGuard = await callQuestionGuardAgent(base, fallbackReview, ruleReview);
+    return {
+      ...fallbackReview,
+      questions: questionGuard.questions || fallbackReview.questions,
+      questionGuardStatus: questionGuard.guardStatus,
+      questionGuardSummary: questionGuard.guardSummary,
+      questionGuardDroppedQuestions: questionGuard.droppedQuestions,
+      questionGuardRewrittenQuestions: questionGuard.rewrittenQuestions,
+      questionGuardAgentSource: questionGuard.agentSource,
     };
   }
 }

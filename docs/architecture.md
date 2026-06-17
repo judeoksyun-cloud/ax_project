@@ -10,7 +10,7 @@
 | **입력 2: 시연데이터** | 현업 예산신청 Excel 파일을 사용자가 대시보드에서 업로드한다. |
 | **처리 1: 적재 파이프라인** | `v2` 데이터를 정규화해 Supabase `budget_requests`, `finance_reviews`, `dataset_summary_metrics`, `agent_runs`, `agent_results`에 적재한다. |
 | **처리 2: AI 사전검토 생성** | 기존업무는 증가율/전사기준/CPI 비교, 신규업무는 사업 필요성/근거/KPI 중심으로 합성 `AI 분석결과`를 만든다. 결과는 `5단계 권고 액션 + 3단계 신뢰도`를 포함한다. |
-| **처리 3: 업로드 분석** | 브라우저에서 Excel 파싱 → 표준 필드 변환 → `/api/review` 호출 → BizRouter + Supabase 참고사례 기반 AI 1차 검토 → 화면 반영을 수행한다. |
+| **처리 3: 업로드 분석** | 브라우저에서 Excel 파싱 → 표준 필드 변환 → `/api/review` 호출 → BizRouter + Supabase 참고사례 기반 AI 1차 검토 → 부서 관점 시뮬레이션 에이전트가 질문 후보 재검수 → 화면 반영을 수행한다. |
 | **출력** | workflow strip, 사이드바 흐름 보드, 신청건 목록, 선택 건 상세 브리프, 하단 차트, 진행 로그 |
 | **HITL** | 질의 발송, 검토 완료, 확정은 사람만 수행한다. |
 
@@ -82,6 +82,8 @@
 - `summaryText`
 - `decisionBasis`
 - `questions`
+- `questionGuardStatus`
+- `questionGuardSummary`
 - `memoNotes`
 - `referenceCases`
 - `agentSource`

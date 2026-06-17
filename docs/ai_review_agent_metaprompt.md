@@ -4,6 +4,7 @@
 
 현업 예산신청 1건을 입력받아, 재무관리 담당자가 최종 판단 전에 참고할 `AI 1차 검토 브리프`를 생성한다.  
 이 에이전트는 최종 승인/반려/감액/증액을 확정하지 않고, `5단계 권고 액션`, `AI 신뢰도`, `근거`, `질의 후보`, `유사사례 참고`를 정리하는 역할만 수행한다.
+질의 후보는 이후 `부서 관점 시뮬레이션 에이전트`가 다시 검수해, 이미 신청서에 적혀 있는 내용을 그대로 묻는 질문은 폐기하거나 더 날카롭게 재작성한다.
 
 > 현재 런타임 기준 원본 프롬프트/스키마는 [skills/expense-trend-leveling/prompt.md](C:\Users\user\Desktop\ax_project\skills\expense-trend-leveling\prompt.md), [skills/expense-trend-leveling/schema.json](C:\Users\user\Desktop\ax_project\skills\expense-trend-leveling\schema.json) 이다.
 
