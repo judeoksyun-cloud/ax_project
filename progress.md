@@ -134,6 +134,8 @@
 | 2026-06-17 | 실제 검증 실행 및 보고서 작성 | [tests/run_validation.mjs](C:\Users\user\Desktop\ax_project\tests\run_validation.mjs)로 기준셋 38건, 실시간 대표 15건, 엣지 5건을 검증하고 [tests/test_cases.md](C:\Users\user\Desktop\ax_project\tests\test_cases.md)에 결과를 기록. 핵심 이슈는 실시간 `/api/review`의 판정 재현성 저하와 질문 보정 미흡으로 정리 |
 | 2026-06-17 | 검증 해석 보정 | `99/110 = 90%`는 성능 점수가 아니라 사용자가 의도한 `AI 결과와 재무관리 1차 판단의 부분 불일치 설계값`임을 [tests/test_cases.md](C:\Users\user\Desktop\ax_project\tests\test_cases.md)에 반영. 실제 핵심 이슈는 실시간 `/api/review`가 저장된 구조를 안정적으로 재현하지 못하는 점으로 재정리 |
 | 2026-06-17 | 검증 범위 재정렬 | 검증보고서에서 `저장된 AI 결과 vs 저장된 재무관리 1차 판단` 비교를 본 검증지표에서 제외하고, `실시간 API 재실행 품질`만 핵심 점수판에 남기도록 정리 |
+| 2026-06-17 | AI 신뢰도 점수화 반영 | AI 신뢰도를 내부적으로 `1~10점` 정수로 계산하도록 공용 유틸과 서버 응답을 확장하고, 대시보드 기본 화면은 `높음/중간/낮음` 신호등으로 유지. 상세 브리프는 `AI 신뢰도 높음 (9점)` 형태로 병기하도록 UI와 문서를 함께 정리 |
+| 2026-06-18 | 검증 재실행 및 판정기준 문서화 | [tests/run_validation.mjs](C:\Users\user\Desktop\ax_project\tests\run_validation.mjs)를 다시 실행해 최신 결과를 수집하고, [tests/test_cases.md](C:\Users\user\Desktop\ax_project\tests\test_cases.md)를 `판정기준(통과/보완필요/실패)` 포함 버전으로 재작성 |
 
 ## 7. 다음 작업 순서
 

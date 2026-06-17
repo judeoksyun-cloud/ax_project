@@ -47,6 +47,12 @@ const { normalizeWorkflowStage, matchesWorkflowStage } = globalThis.WorkflowStat
 const { canCompleteFinanceFirstReview, applyFinanceFirstReview } = globalThis.FinanceReviewUtils || {};
 const { buildPqfFromInputs } = globalThis.PqfUtils || {};
 const { shouldShowFollowupQuestions, humanizeMemoNote } = globalThis.DetailUtils || {};
+const {
+  normalizeConfidenceScore,
+  deriveConfidenceLevel,
+  deriveConfidenceBand,
+  deriveConfidenceAssessment,
+} = globalThis.ConfidenceUtils || {};
 
 function isReductionDecision(value) {
   return value === "삭감지급" || value === "삭감";
@@ -74,17 +80,22 @@ function normalizeSeedAiLevel(aiLevel = "", matchedReviewDecision = "", requestT
   return aiLevel || "검토전";
 }
 
-function deriveSeedAiConfidence({ requestType = "", externalSpend = false, aiLevel = "" } = {}) {
-  if (["낮음", "중간", "높음"].includes(aiLevel)) {
-    return { level: aiLevel, reason: "" };
+function deriveSeedAiConfidence({ requestType = "", externalSpend = false, requestExcess = 0, cpiExcess = null, workDescription = "", expectedEffectKpi = "", referenceCount = 0 } = {}) {
+  if (deriveConfidenceAssessment) {
+    return deriveConfidenceAssessment({
+      requestType,
+      externalSpend,
+      requestExcess,
+      cpiExcess,
+      workDescription,
+      expectedEffectKpi,
+      referenceCount,
+    });
   }
-  if (requestType === "신규") {
-    return { level: "낮음", reason: "신규 업무는 과거 실적보다 사업 필요성과 근거 문서 확인 비중이 커 사람 판단 의존도가 높습니다." };
-  }
-  if (externalSpend) {
-    return { level: "중간", reason: "수치 비교는 가능하지만 외부 견적과 계약 조건을 함께 확인해야 해 중간 신뢰도로 봅니다." };
-  }
-  return { level: "높음", reason: "기존 업무의 과거 집행 추이와 신청 증가율을 직접 비교할 수 있어 상대적으로 신뢰도가 높습니다." };
+
+  const level = requestType === "신규" ? "낮음" : externalSpend ? "중간" : "높음";
+  const score = level === "높음" ? 9 : level === "중간" ? 6 : 3;
+  return { level, score, reason: "" };
 }
 
 function createBulkRunState() {
@@ -363,7 +374,19 @@ async function loadSupabaseData() {
       const derivedConfidence = deriveSeedAiConfidence({
         requestType: request.request_type || "",
         externalSpend,
+        requestExcess: agentResult.growth_basis?.requestExcess ?? 0,
+        cpiExcess: externalSpend
+          ? (agentResult.growth_basis?.requestGrowth ?? 0) - CONFIG.cpiRate
+          : null,
+        workDescription: request.work_description || "",
+        expectedEffectKpi: request.expected_effect_kpi || "",
+        referenceCount: 0,
       });
+      const workflowConfidenceScore = normalizeConfidenceScore
+        ? normalizeConfidenceScore(workflowPayload.ai_confidence_score, derivedConfidence.score)
+        : (workflowPayload.ai_confidence_score || derivedConfidence.score || 0);
+      const workflowConfidenceLevel = workflowPayload.ai_confidence
+        || (deriveConfidenceLevel ? deriveConfidenceLevel(workflowConfidenceScore) : derivedConfidence.level);
       return buildRecord(
         {
           testId: request.test_id,
@@ -405,7 +428,8 @@ async function loadSupabaseData() {
           index,
           source: "supabase",
           aiLevel: normalizedAiLevel,
-          aiConfidence: workflowPayload.ai_confidence || derivedConfidence.level,
+          aiConfidence: workflowConfidenceLevel,
+          aiConfidenceScore: workflowConfidenceScore,
           aiConfidenceReason: workflowPayload.ai_confidence_reason || derivedConfidence.reason,
           reviewRoute: agentResult.review_route,
           riskScore: agentResult.risk_score,
@@ -715,7 +739,10 @@ async function requestAiReview(record, signal) {
 
 function applyReviewResult(record, review) {
   record.aiLevel = review.aiLevel || record.aiLevel;
-  record.aiConfidence = review.aiConfidence || record.aiConfidence;
+  record.aiConfidenceScore = normalizeConfidenceScore
+    ? normalizeConfidenceScore(review.aiConfidenceScore, record.aiConfidenceScore || 0)
+    : num(review.aiConfidenceScore) || record.aiConfidenceScore;
+  record.aiConfidence = review.aiConfidence || (deriveConfidenceLevel ? deriveConfidenceLevel(record.aiConfidenceScore) : record.aiConfidence);
   record.aiConfidenceReason = review.aiConfidenceReason || record.aiConfidenceReason;
   record.reviewRoute = review.reviewRoute || record.reviewRoute;
   record.riskScore = num(review.riskScore) || record.riskScore;
@@ -865,6 +892,11 @@ function buildRecord(base, options = {}) {
     ? options.decisionBasis.slice(0, 4)
     : buildDecisionBasis(base, aiLevel, requestGrowth, historicalGrowth, requestExcess, cpiExcess, externalSpend);
   const trendSeries = deriveTrendSeries(actual2024, forecast2025, requestAmount);
+  const aiConfidenceScore = normalizeConfidenceScore
+    ? normalizeConfidenceScore(options.aiConfidenceScore, 0)
+    : num(options.aiConfidenceScore);
+  const aiConfidence = options.aiConfidence
+    || (deriveConfidenceLevel ? deriveConfidenceLevel(aiConfidenceScore) : "");
 
   return {
     id: `${source}-${options.sourceFileName || "dataset"}-${base.testId}-${index}`,
@@ -896,7 +928,8 @@ function buildRecord(base, options = {}) {
     cpiExcess,
     aiReviewState,
     aiLevel,
-    aiConfidence: options.aiConfidence || "",
+    aiConfidence,
+    aiConfidenceScore,
     aiConfidenceReason: options.aiConfidenceReason || "",
     reviewRoute,
     riskScore,
@@ -1257,7 +1290,13 @@ function filterRecords(records, { skipWorkflowStatus = false } = {}) {
   const search = state.filters.search.toLowerCase();
   return records
     .filter((record) => state.filters.level === "전체" || getDisplayedAiLevel(record) === state.filters.level)
-    .filter((record) => state.filters.confidence === "전체" || (record.aiConfidence || "대기") === state.filters.confidence)
+    .filter((record) => {
+      if (state.filters.confidence === "전체") return true;
+      const confidenceLevel = deriveConfidenceLevel
+        ? deriveConfidenceLevel(record.aiConfidenceScore)
+        : (record.aiConfidence || "대기");
+      return confidenceLevel === state.filters.confidence;
+    })
     .filter((record) => {
       if (skipWorkflowStatus || state.filters.workflowStatus === "전체") return true;
       return matchesWorkflowStage
@@ -1396,12 +1435,12 @@ function renderLevelFilters(records) {
 
 
 function renderConfidenceFilters(records) {
-  const counts = countBy(records, (item) => item.aiConfidence || "대기");
+  const counts = countBy(records, (item) => deriveConfidenceBand ? deriveConfidenceBand(item.aiConfidenceScore) : (item.aiConfidence || "대기"));
   const confLevels = ["전체", "높음", "중간", "낮음", "대기"];
   const rows = confLevels.map((conf) => {
     const count = conf === "전체" ? records.length : counts[conf] || 0;
     const active = state.filters.confidence === conf ? " is-active" : "";
-    return `<button class="filter-item${active}" data-confidence="${escapeHtml(conf)}"><span>${renderConfidenceLight(conf === "대기" ? undefined : conf)} ${escapeHtml(conf)}</span><span class="menu-count">${count}</span></button>`;
+    return `<button class="filter-item${active}" data-confidence="${escapeHtml(conf)}"><span>${renderConfidenceFilterLabel(conf)}</span><span class="menu-count">${count}</span></button>`;
   }).join("");
   if (elements.confidenceFilterList) {
     elements.confidenceFilterList.innerHTML = rows;
@@ -1475,7 +1514,7 @@ function renderTable(records) {
           <td>${escapeHtml(formatMoney(item.requestedAmount))}</td>
           <td class="${item.requestExcess >= 0 ? "negative" : "positive"}">${escapeHtml(formatPct(item.requestExcess))}</td>
           <td>${renderInlineBadge(getDisplayedAiLevel(item))}</td>
-          <td>${renderConfidenceLight(item.aiConfidence)}</td>
+          <td>${renderConfidenceBadge(item.aiConfidenceScore, item.aiConfidence, { compact: true, showLabel: true, showScore: false })}</td>
           <td>${renderTableStatusBadge(getDisplayedWorkflowStatus(item))}</td>
         </tr>`;
     })
@@ -1608,7 +1647,12 @@ function renderDetail(record) {
     elements.detailAnalysisChip.className = levelClass(displayedLevel);
     elements.detailAnalysisChip.textContent = displayedLevel;
   }
-  if (elements.detailConfidenceChip) elements.detailConfidenceChip.innerHTML = renderConfidenceLight(record.aiConfidence) + " " + escapeHtml(record.aiConfidence || "-");
+  if (elements.detailConfidenceChip) {
+    elements.detailConfidenceChip.innerHTML = renderConfidenceBadge(record.aiConfidenceScore, record.aiConfidence, {
+      showLabel: true,
+      showScore: true,
+    });
+  }
   if (elements.detailConfidenceReason) elements.detailConfidenceReason.textContent = record.aiConfidenceReason || "-";
   elements.detailSummaryText.textContent = record.summaryText;
   function translateBasisTerms(text) {
@@ -1888,11 +1932,41 @@ function renderInlineBadge(label, title = "") {
   return `<span class="${className}"${safeTitle}>${escapeHtml(label)}</span>`;
 }
 
-function renderConfidenceLight(confidence) {
-  if (confidence === "높음") return `<span title="높음">🟢</span>`;
-  if (confidence === "중간") return `<span title="중간">🟡</span>`;
-  if (confidence === "낮음") return `<span title="낮음">🔴</span>`;
-  return `<span title="대기">⚪</span>`;
+function getConfidenceTone(level) {
+  if (level === "높음") return "high";
+  if (level === "중간") return "mid";
+  if (level === "낮음") return "low";
+  return "pending";
+}
+
+function formatConfidenceScore(score) {
+  const normalized = normalizeConfidenceScore ? normalizeConfidenceScore(score, 0) : num(score);
+  return normalized ? `${normalized}점` : "대기";
+}
+
+function renderConfidenceBadge(score, level, { compact = false, showLabel = false, showScore = true, prefix = "" } = {}) {
+  const normalizedScore = normalizeConfidenceScore ? normalizeConfidenceScore(score, 0) : num(score);
+  const normalizedLevel = level || (deriveConfidenceLevel ? deriveConfidenceLevel(normalizedScore) : "대기");
+  const tone = getConfidenceTone(normalizedLevel);
+  const classes = ["confidence-pill", `confidence-${tone}`];
+  if (compact) classes.push("compact");
+  const parts = [];
+  if (prefix) parts.push(prefix);
+  if (showLabel) parts.push(normalizedLevel);
+  if (showScore) parts.push(`(${formatConfidenceScore(normalizedScore)})`);
+  const labelText = parts.filter(Boolean).join(" ").trim() || formatConfidenceScore(normalizedScore);
+
+  return `
+    <span class="${classes.join(" ")}" title="${escapeHtml(`AI 신뢰도 ${normalizedLevel} · ${formatConfidenceScore(normalizedScore)}`)}">
+      <span class="confidence-dot"></span>
+      <span>${escapeHtml(labelText)}</span>
+    </span>`;
+}
+
+function renderConfidenceFilterLabel(label) {
+  if (label === "전체" || label === "대기") return escapeHtml(label);
+  const exemplarScore = label === "높음" ? 9 : label === "중간" ? 6 : 3;
+  return renderConfidenceBadge(exemplarScore, label, { compact: true, showLabel: true, showScore: false });
 }
 
 function renderBoardStatusTitle(status) {

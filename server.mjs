@@ -50,6 +50,11 @@ const require = createRequire(import.meta.url);
 const {
   screenQuestionsWithAdversarialAgent,
 } = require("./dashboard/question-guard-utils.js");
+const {
+  normalizeConfidenceScore,
+  deriveConfidenceLevel,
+  deriveConfidenceAssessment,
+} = require("./dashboard/confidence-utils.js");
 const QUESTION_GUARD_METAPROMPT = `
 너는 비용계획 협업 검토 시스템의 질문 품질 검수 에이전트다.
 
@@ -439,20 +444,28 @@ function buildRuleMemos(base, aiLevel, metrics, references) {
   return notes.slice(0, 4);
 }
 
-function deriveRuleAiConfidence(base, metrics, aiLevel) {
-  if (metrics.requestType === "신규") {
-    return { level: "낮음", reason: "과거 실적이 없는 신규 사업이므로 사람의 주관적 판단이 필수적임" };
-  }
-  if (metrics.externalSpend) {
-    return { level: "중간", reason: "증감 계산은 수치상 정상이나, 외부 견적서 및 용역 계약의 타당성을 눈으로 확인 요망" };
-  }
-  return { level: "높음", reason: "과거 데이터 기반 증감폭이 명확하게 수학적으로 검증됨" };
+function deriveRuleAiConfidence(base, metrics, references) {
+  const assessment = deriveConfidenceAssessment({
+    requestType: metrics.requestType,
+    externalSpend: metrics.externalSpend,
+    requestExcess: metrics.requestExcess,
+    cpiExcess: metrics.cpiExcess,
+    workDescription: base.workDescription,
+    expectedEffectKpi: base.expectedEffectKpi,
+    referenceCount: references.length,
+  });
+
+  return {
+    score: normalizeConfidenceScore(assessment.score, 6),
+    level: assessment.level,
+    reason: assessment.reason || "입력 근거와 비교 기준을 종합해 AI 검토 신뢰도를 산정했습니다.",
+  };
 }
 
 function buildRuleReview(base, references) {
   const metrics = buildMetrics(base);
   const aiLevel = deriveRuleAiLevel(base, metrics);
-  const aiConfidenceObj = deriveRuleAiConfidence(base, metrics, aiLevel);
+  const aiConfidenceObj = deriveRuleAiConfidence(base, metrics, references);
   const pqf = derivePQFBreakdown(base, metrics, aiLevel);
   const reviewRoute = metrics.requestType === "기존"
     ? "기존업무 추세 검토 루트"
@@ -462,6 +475,7 @@ function buildRuleReview(base, references) {
   return {
     aiLevel,
     aiConfidence: aiConfidenceObj.level,
+    aiConfidenceScore: aiConfidenceObj.score,
     aiConfidenceReason: aiConfidenceObj.reason,
     reviewRoute,
     riskScore: deriveRiskScore(aiLevel, metrics),
@@ -692,13 +706,8 @@ function sanitizeLlmReview(parsed, base, ruleReview) {
     ? parsed.ai_level
     : ruleReview.aiLevel;
 
-  const aiConfidence = [
-    "높음",
-    "중간",
-    "낮음",
-  ].includes(parsed.ai_confidence)
-    ? parsed.ai_confidence
-    : ruleReview.aiConfidence;
+  const aiConfidenceScore = normalizeConfidenceScore(parsed.ai_confidence_score, ruleReview.aiConfidenceScore);
+  const aiConfidence = deriveConfidenceLevel(aiConfidenceScore);
 
   const aiConfidenceReason = String(parsed.ai_confidence_reason || ruleReview.aiConfidenceReason).trim();
 
@@ -713,6 +722,7 @@ function sanitizeLlmReview(parsed, base, ruleReview) {
   const merged = {
     aiLevel,
     aiConfidence,
+    aiConfidenceScore,
     aiConfidenceReason,
     reviewRoute,
     riskScore: Number.isFinite(Number(parsed.risk_score)) ? Math.max(0, Math.min(99, Math.round(Number(parsed.risk_score)))) : ruleReview.riskScore,
@@ -835,6 +845,7 @@ async function callBizRouter(base, references, ruleReview) {
       baseline_review: {
         ai_level: ruleReview.aiLevel,
         ai_confidence: ruleReview.aiConfidence,
+        ai_confidence_score: ruleReview.aiConfidenceScore,
         ai_confidence_reason: ruleReview.aiConfidenceReason,
         review_route: ruleReview.reviewRoute,
         risk_score: ruleReview.riskScore,
@@ -901,6 +912,7 @@ async function callQuestionGuardAgent(base, review, fallbackReview) {
         review: {
           ai_level: review.aiLevel,
           ai_confidence: review.aiConfidence,
+          ai_confidence_score: review.aiConfidenceScore,
           ai_confidence_reason: review.aiConfidenceReason,
           review_route: review.reviewRoute,
           summary_text: review.summaryText,

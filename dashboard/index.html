@@ -161,30 +161,30 @@
             <!-- AI 신뢰도 기준 모달 -->
             <dialog id="confidence-info-modal" class="info-modal">
               <div class="modal-header">
-                <h3>AI 신뢰도 기준</h3>
+                <h3>AI 신뢰도 점수 기준</h3>
                 <button id="close-info-modal" class="ghost-button small">✕</button>
               </div>
               <div class="modal-body">
-                <p class="modal-desc">AI가 예산 적정성을 판단할 때, 그 판단의 확실성을 3단계로 표시합니다.</p>
+                <p class="modal-desc">AI가 예산 적정성을 판단할 때, 내부적으로는 1~10점 정수로 계산하고 화면에서는 높음/중간/낮음 신호등으로 보여줍니다.</p>
                 <ul class="confidence-criteria-list">
                   <li>
-                    <span class="confidence-badge">🟢 높음</span>
+                    <span class="confidence-badge">높음 · 8~10점</span>
                     <div class="criteria-text">
-                      <strong>수학적 검증 완료</strong>
+                      <strong>높음</strong>
                       <p>과거 3~5개년 실적 데이터가 충분하여, AI가 증가율 추이 및 가이드라인을 수치상으로 명확하게 증명할 수 있는 건입니다.</p>
                     </div>
                   </li>
                   <li>
-                    <span class="confidence-badge">🟡 중간</span>
+                    <span class="confidence-badge">중간 · 4~7점</span>
                     <div class="criteria-text">
-                      <strong>교차 검증 필요</strong>
+                      <strong>중간</strong>
                       <p>계산된 수치는 가이드라인 이내에 있으나, 단가 상승 원인(예: 외주 견적서 등)의 적정성을 재무담당자가 서류를 보고 직접 확인해야 하는 건입니다.</p>
                     </div>
                   </li>
                   <li>
-                    <span class="confidence-badge">🔴 낮음</span>
+                    <span class="confidence-badge">낮음 · 1~3점</span>
                     <div class="criteria-text">
-                      <strong>사람의 판단 필수</strong>
+                      <strong>낮음</strong>
                       <p>과거 실적이 없는 신규 사업이거나 입력된 기대효과가 모호한 경우입니다. AI의 추정보다는 재무담당자의 주관적·정책적 판단이 절대적으로 요구됩니다.</p>
                     </div>
                   </li>
@@ -363,6 +363,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="./activity-log-utils.js"></script>
+    <script src="./confidence-utils.js"></script>
     <script src="./detail-utils.js"></script>
     <script src="./question-guard-utils.js"></script>
     <script src="./workflow-status-utils.js"></script>

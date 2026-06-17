@@ -14,6 +14,12 @@
         "enum": ["높음", "중간", "낮음"],
         "description": "AI 판정에 대한 신뢰도 수준 (높음/중간/낮음)"
       },
+      "ai_confidence_score": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10,
+        "description": "AI 판정 신뢰도 점수 (1~10 정수)"
+      },
       "ai_confidence_reason": {
         "type": "string",
         "description": "해당 신뢰도를 부여한 상세 사유 (예: 과거 실적이 없는 신규 사업이므로 사람의 주관적 판단이 필수적임)"
@@ -50,6 +56,7 @@
     "required": [
       "ai_level",
       "ai_confidence",
+      "ai_confidence_score",
       "ai_confidence_reason",
       "review_route",
       "risk_score",

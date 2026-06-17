@@ -771,6 +771,49 @@ tbody tr.is-selected {
   color: #7c3aed;
 }
 
+.confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e5ebf5;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.confidence-pill.compact {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.confidence-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.confidence-high .confidence-dot {
+  background: linear-gradient(180deg, #86efac 0%, #16a34a 100%);
+}
+
+.confidence-mid .confidence-dot {
+  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+}
+
+.confidence-low .confidence-dot {
+  background: linear-gradient(180deg, #fda4af 0%, #ef4444 100%);
+}
+
+.confidence-pending .confidence-dot {
+  background: linear-gradient(180deg, #ddd6fe 0%, #a78bfa 100%);
+}
+
 .muted-text {
   color: var(--muted);
   font-size: 13px;
@@ -880,17 +923,17 @@ tbody tr.is-selected {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .detail-confidence-block {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
-  border: 1px solid #e5ebf5;
-  border-radius: 999px;
-  background: #f8fafc;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
   flex: 0 0 auto;
 }
@@ -1289,7 +1332,7 @@ tbody tr.is-selected {
   color: inherit;
 }
 
-/* AI ½Å·Úµµ Info Button & Modal */
+/* AI ì‹ ë¢°ë„ Info Button & Modal */
 .info-button {
   width: 16px;
   height: 16px;
@@ -1375,7 +1418,7 @@ tbody tr.is-selected {
   line-height: 1.4;
 }
 
-/* ¸ğ´Ş ¹× ¹îÁö °­Á¦ ½ºÅ¸ÀÏ µ¤¾î¾²±â */
+/* ëª¨ë‹¬ ë° ë±ƒì§€ ê°•ì œ ìŠ¤íƒ€ì¼ ë®ì–´ì“°ê¸° */
 .info-modal {
   background: #ffffff !important;
   border-radius: 12px;
@@ -1395,7 +1438,7 @@ tbody tr.is-selected {
   white-space: nowrap;
 }
 
-/* Çù¾÷ºê¸®ÇÁ ¸Ş¸ğ ¹× ÆÇ´ÜÀÔ·Â Å©±â Á¶Á¤ */
+/* í˜‘ì—…ë¸Œë¦¬í”„ ë©”ëª¨ ë° íŒë‹¨ì…ë ¥ í¬ê¸° ì¡°ì • */
 .memo-list, .memo-list li {
   font-size: 0.85rem !important;
   line-height: 1.4 !important;
@@ -1422,7 +1465,7 @@ tbody tr.is-selected {
   border-radius: 6px !important;
 }
 
-/* °Ë»öÃ¢ Å©±â ¾Ë¸Â°Ô Ãà¼Ò */
+/* ê²€ìƒ‰ì°½ í¬ê¸° ì•Œë§ê²Œ ì¶•ì†Œ */
 .search-input {
   height: 32px !important;
   padding: 4px 12px !important;
@@ -1431,7 +1474,7 @@ tbody tr.is-selected {
   width: 220px !important;
 }
 
-/* È­¸é ½ºÅ©·Ñ ½Ã ±ÛÀÚ °ãÄ§ Çö»ó ¹æÁö (¹è°æ ºÒÅõ¸í Ã³¸® ¹× z-index) */
+/* í™”ë©´ ìŠ¤í¬ë¡¤ ì‹œ ê¸€ì ê²¹ì¹¨ í˜„ìƒ ë°©ì§€ (ë°°ê²½ ë¶ˆíˆ¬ëª… ì²˜ë¦¬ ë° z-index) */
 .top-filter-panel {
   background-color: #ffffff !important;
   z-index: 100 !important;
@@ -1443,7 +1486,7 @@ tbody tr.is-selected {
   z-index: 90 !important;
 }
 
-/* ½ºÅ©·Ñ ½Ã À§ÂÊ 18px ºó °ø°£(gap)À¸·Î ±ÛÀÚ°¡ »ßÁ®³ª¿À´Â Çö»ó ¹æÁö */
+/* ìŠ¤í¬ë¡¤ ì‹œ ìœ„ìª½ 18px ë¹ˆ ê³µê°„(gap)ìœ¼ë¡œ ê¸€ìê°€ ì‚ì ¸ë‚˜ì˜¤ëŠ” í˜„ìƒ ë°©ì§€ */
 .top-filter-panel {
   top: 0 !important;
   padding-top: var(--sticky-top, 18px) !important;
@@ -1452,21 +1495,21 @@ tbody tr.is-selected {
   z-index: 100 !important;
 }
 
-/* »ó´Ü ÇÊÅÍ ÆĞ³Î°ú Å×ÀÌºí Çì´õ »çÀÌÀÇ Åõ¸íÇÑ °£°İ(gap)À¸·Î ½ºÅ©·Ñ ±ÛÀÚ°¡ º¸ÀÌ´Â Çö»ó Ãß°¡ ¹æÁö */
+/* ìƒë‹¨ í•„í„° íŒ¨ë„ê³¼ í…Œì´ë¸” í—¤ë” ì‚¬ì´ì˜ íˆ¬ëª…í•œ ê°„ê²©(gap)ìœ¼ë¡œ ìŠ¤í¬ë¡¤ ê¸€ìê°€ ë³´ì´ëŠ” í˜„ìƒ ì¶”ê°€ ë°©ì§€ */
 .table-header {
   padding-top: 60px !important;
   margin-top: -60px !important;
   background-clip: padding-box !important;
 }
 
-/* »ó´Ü ÇÊÅÍ ÆĞ³Î°ú Å×ÀÌºí Çì´õ »çÀÌÀÇ °£°İ °è»ê½Ä ÀçÁ¶Á¤ (±Ùº» ¿øÀÎ ÇØ°á) */
+/* ìƒë‹¨ í•„í„° íŒ¨ë„ê³¼ í…Œì´ë¸” í—¤ë” ì‚¬ì´ì˜ ê°„ê²© ê³„ì‚°ì‹ ì¬ì¡°ì • (ê·¼ë³¸ ì›ì¸ í•´ê²°) */
 .table-header {
   top: calc(var(--top-filter-height) + var(--section-gap)) !important;
   padding-top: 0 !important;
   margin-top: 0 !important;
 }
 
-/* ½ÇÇà ·Î±× ¿µ¿ªÀÇ 'ÀüÃ¼ ·Î±× º¸±â' ¹öÆ° Å©±â Ãà¼Ò */
+/* ì‹¤í–‰ ë¡œê·¸ ì˜ì—­ì˜ 'ì „ì²´ ë¡œê·¸ ë³´ê¸°' ë²„íŠ¼ í¬ê¸° ì¶•ì†Œ */
 #activity-log-toggle-button {
   height: 26px !important;
   padding: 0 10px !important;
@@ -1475,7 +1518,7 @@ tbody tr.is-selected {
   line-height: 24px !important;
 }
 
-/* Å×ÀÌºí ÄÃ·³¸í ¿µ¿ª(thead th)ÀÇ °íÁ¤ À§Ä¡ Àç°è»ê (Áßº¹µÈ 18px °¸ Á¦°Å) */
+/* í…Œì´ë¸” ì»¬ëŸ¼ëª… ì˜ì—­(thead th)ì˜ ê³ ì • ìœ„ì¹˜ ì¬ê³„ì‚° (ì¤‘ë³µëœ 18px ê°­ ì œê±°) */
 thead th {
   top: calc(var(--top-filter-height) + var(--section-gap) + var(--table-header-height) + var(--table-header-gap)) !important;
   z-index: 50 !important;
