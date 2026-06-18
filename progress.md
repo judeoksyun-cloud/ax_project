@@ -1,11 +1,11 @@
 # Progress — 비용계획 협업 검토 대시보드 MVP
 
 작성일: 2026-06-16
-최종 목표: 목요일 발표 전까지 `Supabase 학습데이터 로드 + 업로드형 AI 분석 + 협업형 대시보드` happy path를 구현한다.
+최종 목표: `재무관리 담당자의 비용검토 시간을 줄이고 1차 판단 준비를 빠르게 하는 협업형 AI 검토 시스템`을 구현하고, 그 흐름을 대시보드로 검증한다.
 
 ## 1. 현재 한 줄 목표
 
-`budget_requests_stress_test_v2.xlsx`를 Supabase에 적재하고, 대시보드에서 학습데이터를 조회한 뒤 새 Excel 업로드 시 AI 사전검토 결과가 화면에 즉시 반영되도록 만든다.
+`budget_requests_stress_test_v2.xlsx` 기반 학습데이터와 업로드형 AI 분석을 활용해, 재무관리 담당자가 `우선순위 선별 → 질문 확인 → 재무관리 1차 판단`을 한 화면에서 빠르게 수행하도록 만든다.
 
 ## 2. 현재까지 완료
 
@@ -22,17 +22,19 @@
 | 학습데이터 정합성 보강 | 완료 | `삭감지급`→`삭감` 표준화와 `증액` 10건 추가가 반영된 `budget_requests_stress_test_v2.updated.xlsx` 생성 완료. Supabase 학습데이터 110건과 요약지표도 함께 갱신 |
 | 대시보드 뼈대 구현 | 완료 | `dashboard/index.html`, `dashboard/styles.css`, `dashboard/app.js` 생성 |
 | 브라우저 검증 | 완료 | 로컬 서버 기동 후 Supabase 110건 로드, workflow strip/보드/테이블 표시 및 콘솔 오류 0건 확인 |
+| Vercel 배포 준비 | 완료 | `server.mjs`를 서버리스 겸용 구조로 정리하고 `api/config.mjs`, `api/review.mjs`, `vercel.json`, `.vercelignore`를 추가 |
+| Vercel 프로덕션 배포 | 완료 | `ax_project`를 Vercel Production에 배포하고 외부 접속 URL 확인 완료 |
 
 ## 3. 현재 진행 중인 스텝
 
-**현재 스텝:** 110건 학습데이터를 재무관리 1차검토 완료 상태로 Supabase 기준 업로드
+**현재 스텝:** Vercel 프로덕션 배포 반영 및 발표용 외부 접속 경로 확인
 
 ### 지금 하고 있는 일
 
-1. Supabase 기본 로드 데이터가 `재무관리 1차검토 완료` 상태를 읽도록 대시보드 로딩 로직 보강
-2. AI 결과 기준 약 90% 정합으로 110건의 재무관리 1차 판단값과 메모를 생성
-3. 생성된 1차 판단을 Supabase `workflow_events`에 업로드하고 기본 화면 기준 데이터로 반영
-4. 업로드 후 대시보드에서 기본 로드 상태가 의도대로 보이는지 확인
+1. 배포용 API 엔드포인트(`/api/config`, `/api/review`)를 Vercel 서버리스 함수로 분리
+2. 정적 대시보드와 API가 함께 동작하도록 `vercel.json` 라우팅 추가
+3. 비밀값과 로컬 데이터가 배포 번들에 포함되지 않도록 `.vercelignore` 정리
+4. Production 배포 후 외부 URL 응답 상태 확인
 
 ## 4. 이번 MVP에서 반드시 보여야 하는 것
 
@@ -136,10 +138,15 @@
 | 2026-06-17 | 검증 범위 재정렬 | 검증보고서에서 `저장된 AI 결과 vs 저장된 재무관리 1차 판단` 비교를 본 검증지표에서 제외하고, `실시간 API 재실행 품질`만 핵심 점수판에 남기도록 정리 |
 | 2026-06-17 | AI 신뢰도 점수화 반영 | AI 신뢰도를 내부적으로 `1~10점` 정수로 계산하도록 공용 유틸과 서버 응답을 확장하고, 대시보드 기본 화면은 `높음/중간/낮음` 신호등으로 유지. 상세 브리프는 `AI 신뢰도 높음 (9점)` 형태로 병기하도록 UI와 문서를 함께 정리 |
 | 2026-06-18 | 검증 재실행 및 판정기준 문서화 | [tests/run_validation.mjs](C:\Users\user\Desktop\ax_project\tests\run_validation.mjs)를 다시 실행해 최신 결과를 수집하고, [tests/test_cases.md](C:\Users\user\Desktop\ax_project\tests\test_cases.md)를 `판정기준(통과/보완필요/실패)` 포함 버전으로 재작성 |
+| 2026-06-18 | Vercel 서버리스 배포 대응 | [server.mjs](C:\Users\user\Desktop\ax_project\server.mjs)를 직접 실행/서버리스 겸용으로 정리하고 [api/config.mjs](C:\Users\user\Desktop\ax_project\api\config.mjs), [api/review.mjs](C:\Users\user\Desktop\ax_project\api\review.mjs), [vercel.json](C:\Users\user\Desktop\ax_project\vercel.json), [.vercelignore](C:\Users\user\Desktop\ax_project\.vercelignore)를 추가 |
+| 2026-06-18 | Vercel 프로덕션 배포 완료 | `ax_project`를 Production에 배포하고 [https://axproject-7dh0t7cnw-yun-judeok-s-projects.vercel.app](https://axproject-7dh0t7cnw-yun-judeok-s-projects.vercel.app) URL에서 최신 배포가 `Ready` 상태임을 확인 |
+| 2026-06-18 | Vercel 배포 장애 복구 | 초기 배포에서 `/dashboard/`가 `FUNCTION_INVOCATION_FAILED`로 죽는 원인을 `server.mjs` 루트 엔트리포인트 오인식 + 정적 대시보드 미노출로 확인. `server.mjs`에 기본 핸들러를 추가하고 `public/dashboard` 정적 자산 노출 및 배포 origin 기준 `/api/config` 반환으로 수정 후 [https://axproject-delta.vercel.app/dashboard/](https://axproject-delta.vercel.app/dashboard/) 와 `/api/config` 200 응답을 재확인 |
+| 2026-06-18 | 문서 목표 재정렬 | `AGENTS.md`, `docs/*.md`, `progress.md`를 시연 중심 표현에서 `재무관리 담당자의 검토 효율화`, `질문 품질 개선`, `재무관리 1차 판단 보조`, `멀티에이전트`, `배포 구조` 중심으로 다시 정리 |
+| 2026-06-18 | README 작성 | [README.md](C:\Users\user\Desktop\ax_project\README.md)에 Vercel 배포 URL, 제품 소개, 구현 기능, 에이전트 구조, 로컬 실행 방법, 사람 판단 경계를 정리 |
 
 ## 7. 다음 작업 순서
 
-1. 대시보드 새로고침 후 기본 화면에서 `재무관리 1차 검토` 기준 데이터가 보이는지 최종 확인
+1. 배포 URL에서 학습데이터 로딩과 `/api/review` 호출이 실제 브라우저에서도 정상 동작하는지 최종 확인
 2. 발표용 대표 케이스 1~2건 선정
 3. 필요하면 재무관리 1차검토 분포(승인/감액/근거보완/반려/증액)를 발표 멘트용으로 요약
 4. `validation_dataset_plan.md` 기준으로 실제 기준셋 후보 목록 추출

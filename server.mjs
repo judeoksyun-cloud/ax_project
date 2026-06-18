@@ -7,6 +7,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT_DIR = fileURLToPath(new URL(".", import.meta.url));
+const IS_DIRECT_RUN = Boolean(process.argv[1]) && normalize(process.argv[1]) === normalize(ROOT_DIR + "server.mjs");
 const DEFAULT_SUPABASE_URL = "https://inbstcailqwsohhkkpih.supabase.co";
 const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XVWWL7OLh9wgP1AcNVsT1Q_40Zi4j4T";
 const DEFAULT_PORT = Number(process.env.PORT || 4174);
@@ -42,6 +43,19 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
 };
+
+const BUNDLED_STATIC_ASSETS = new Map([
+  ["/dashboard/index.html", new URL("./dashboard/index.html", import.meta.url)],
+  ["/dashboard/styles.css", new URL("./dashboard/styles.css", import.meta.url)],
+  ["/dashboard/app.js", new URL("./dashboard/app.js", import.meta.url)],
+  ["/dashboard/activity-log-utils.js", new URL("./dashboard/activity-log-utils.js", import.meta.url)],
+  ["/dashboard/confidence-utils.js", new URL("./dashboard/confidence-utils.js", import.meta.url)],
+  ["/dashboard/detail-utils.js", new URL("./dashboard/detail-utils.js", import.meta.url)],
+  ["/dashboard/question-guard-utils.js", new URL("./dashboard/question-guard-utils.js", import.meta.url)],
+  ["/dashboard/workflow-status-utils.js", new URL("./dashboard/workflow-status-utils.js", import.meta.url)],
+  ["/dashboard/finance-review-utils.js", new URL("./dashboard/finance-review-utils.js", import.meta.url)],
+  ["/dashboard/pqf-utils.js", new URL("./dashboard/pqf-utils.js", import.meta.url)],
+]);
 
 const SKILLS_DIR = join(ROOT_DIR, "skills", "expense-trend-leveling");
 const REVIEW_METAPROMPT = readFileSync(join(SKILLS_DIR, "prompt.md"), "utf8");
@@ -170,6 +184,12 @@ async function readRequestBody(req) {
 function parseUrlPath(req) {
   const base = `http://${req.headers.host || `127.0.0.1:${CONFIG.port}`}`;
   return new URL(req.url || "/", base);
+}
+
+function getRequestOrigin(req) {
+  const protocol = req.headers["x-forwarded-proto"] || "http";
+  const host = req.headers["x-forwarded-host"] || req.headers.host || `127.0.0.1:${CONFIG.port}`;
+  return `${protocol}://${host}`;
 }
 
 function normalizeRequestType(value) {
@@ -979,14 +999,8 @@ async function runReviewAgent(requestPayload) {
   }
 }
 
-async function handleApiConfig(res) {
-  jsonResponse(res, 200, {
-    supabaseUrl: CONFIG.supabaseUrl,
-    supabasePublishableKey: CONFIG.supabasePublishableKey,
-    corpExecutionRate: CONFIG.corpExecutionRate,
-    cpiRate: CONFIG.cpiRate,
-    apiBaseUrl: `http://127.0.0.1:${CONFIG.port}`,
-  });
+async function handleApiConfig(req, res) {
+  jsonResponse(res, 200, buildApiConfigPayload(getRequestOrigin(req)));
 }
 
 async function handleApiReview(req, res) {
@@ -1003,10 +1017,33 @@ async function handleApiReview(req, res) {
   }
 }
 
+function buildApiConfigPayload(origin = `http://127.0.0.1:${CONFIG.port}`) {
+  return {
+    supabaseUrl: CONFIG.supabaseUrl,
+    supabasePublishableKey: CONFIG.supabasePublishableKey,
+    corpExecutionRate: CONFIG.corpExecutionRate,
+    cpiRate: CONFIG.cpiRate,
+    apiBaseUrl: origin,
+  };
+}
+
 async function serveStaticAsset(urlPath, res) {
   const relativePath = urlPath === "/" || urlPath === "/dashboard" || urlPath === "/dashboard/"
     ? "/dashboard/index.html"
     : urlPath;
+  const bundledAsset = BUNDLED_STATIC_ASSETS.get(relativePath);
+  if (bundledAsset) {
+    try {
+      const file = await readFile(bundledAsset);
+      const mimeType = MIME_TYPES[extname(relativePath).toLowerCase()] || "application/octet-stream";
+      res.writeHead(200, withCorsHeaders({ "Content-Type": mimeType }));
+      res.end(file);
+      return;
+    } catch {
+      // Fall through to local filesystem lookup for direct-run development.
+    }
+  }
+
   const absolutePath = normalize(join(ROOT_DIR, relativePath));
   if (!absolutePath.startsWith(ROOT_DIR)) {
     res.writeHead(403, withCorsHeaders());
@@ -1025,7 +1062,7 @@ async function serveStaticAsset(urlPath, res) {
   }
 }
 
-const server = createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = parseUrlPath(req);
 
   if (req.method === "OPTIONS") {
@@ -1035,7 +1072,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && url.pathname === "/api/config") {
-    await handleApiConfig(res);
+    await handleApiConfig(req, res);
     return;
   }
 
@@ -1051,8 +1088,21 @@ const server = createServer(async (req, res) => {
 
   res.writeHead(405, withCorsHeaders({ "Content-Type": "text/plain; charset=utf-8" }));
   res.end("Method Not Allowed");
-});
+}
 
-server.listen(CONFIG.port, () => {
-  console.log(`[server] running on http://127.0.0.1:${CONFIG.port}`);
-});
+const server = createServer(handleRequest);
+
+if (IS_DIRECT_RUN) {
+  server.listen(CONFIG.port, () => {
+    console.log(`[server] running on http://127.0.0.1:${CONFIG.port}`);
+  });
+}
+
+export {
+  CONFIG,
+  buildApiConfigPayload,
+  runReviewAgent,
+  withCorsHeaders,
+};
+
+export default handleRequest;

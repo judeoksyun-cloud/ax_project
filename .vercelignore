@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules
+.git
+data
+data_kr
+tests
+scripts
+supabase
+*.xlsx
+~$*
