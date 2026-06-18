@@ -1,0 +1,354 @@
+{"kind":"deck","id":"pr/u8ew9u","name":"Deck"}
+{"kind":"layout","layoutId":"e55774c8-cf9e-48ac-a6be-dd3d70ba7992","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"cf7d139a-974c-4b6d-9162-8261cf07ef08","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/7dphsc","slide":1,"title":"15분 발표 / 조별 데모","textShapes":15}
+{"kind":"shape","id":"sh/xczed8v6","slide":1,"bbox":[0,0,516,720]}
+{"kind":"shape","id":"sh/qpg3ex0n","slide":1,"bbox":[516,0,764,720]}
+{"kind":"shape","id":"sh/fa9w3m94","slide":1,"bbox":[72,86,156,28]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":1,"text":"15분 발표 / 조별 데모","textPreview":"15분 발표 / 조별 데모","textChars":14,"textLines":1,"bbox":[72,86,156,28]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":1,"text":"비용계획 검토 병목을 줄이는\n협업형 AI 검토 시스템","textPreview":"비용계획 검토 병목을 줄이는 | 협업형 AI 검토 시스템","textChars":29,"textLines":2,"bbox":[72,150,360,150]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":1,"text":"AI가 비용을 자동 승인하는 시스템이 아니라,\n재무관리 담당자의 1차 검토 준비를 더 빠르고 일관되게 만드는 협업형 대시보드","textPreview":"AI가 비용을 자동 승인하는 시스템이 아니라, | 재무관리 담당자의 1차 검토 준비를 더 빠르고 일관되게 만드는 협업형 대시보드","textChars":69,"textLines":2,"bbox":[72,334,360,88]}
+{"kind":"shape","id":"sh/fyxobm58","slide":1,"bbox":[72,500,360,1]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":1,"text":"Core thesis","textPreview":"Core thesis","textChars":11,"textLines":1,"bbox":[72,522,120,18]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":1,"text":"검토 자동화가 아니라\n검토 준비 자동화","textPreview":"검토 자동화가 아니라 | 검토 준비 자동화","textChars":21,"textLines":2,"bbox":[72,554,220,66]}
+{"kind":"textbox","id":"sh/xkf6dcbu","slide":1,"text":"이번 발표에서 보여줄 것","textPreview":"이번 발표에서 보여줄 것","textChars":13,"textLines":1,"bbox":[580,92,220,24]}
+{"kind":"shape","id":"sh/4zidonyd","slide":1,"bbox":[580,154,548,88]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":1,"text":"As-Is","textPreview":"As-Is","textChars":5,"textLines":1,"bbox":[606,172,120,20]}
+{"kind":"textbox","id":"sh/mtwra5gb","slide":1,"text":"누가 병목인지, 왜 시간이 오래 걸리는지","textPreview":"누가 병목인지, 왜 시간이 오래 걸리는지","textChars":22,"textLines":1,"bbox":[606,198,472,22]}
+{"kind":"shape","id":"sh/xc3ylc7u","slide":1,"bbox":[580,264,548,88]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":1,"text":"To-Be","textPreview":"To-Be","textChars":5,"textLines":1,"bbox":[606,282,120,20]}
+{"kind":"textbox","id":"sh/f6dcbulw","slide":1,"text":"입력-처리-출력 구조와 에이전트 역할","textPreview":"입력-처리-출력 구조와 에이전트 역할","textChars":20,"textLines":1,"bbox":[606,308,472,22]}
+{"kind":"shape","id":"sh/mlkjm1cf","slide":1,"bbox":[580,374,548,88]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":1,"text":"Live demo","textPreview":"Live demo","textChars":9,"textLines":1,"bbox":[606,392,120,20]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":1,"text":"업로드 → AI 분석 → 브리프 → 1차 판단","textPreview":"업로드 → AI 분석 → 브리프 → 1차 판단","textChars":25,"textLines":1,"bbox":[606,418,472,22]}
+{"kind":"shape","id":"sh/4nap4r65","slide":1,"bbox":[580,484,548,88]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":1,"text":"Proof","textPreview":"Proof","textChars":5,"textLines":1,"bbox":[606,502,120,20]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":1,"text":"검증 결과와 사람 승인 경계","textPreview":"검증 결과와 사람 승인 경계","textChars":15,"textLines":1,"bbox":[606,528,472,22]}
+{"kind":"textbox","id":"sh/b2hwfyxo","slide":1,"text":"Cover / Executive summary","textPreview":"Cover / Executive summary","textChars":25,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/7dphsc","slide":1,"text":""}
+{"kind":"slide","id":"sl/gl5d39","slide":2,"title":"02","textShapes":25}
+{"kind":"shape","id":"sh/wfyxobm5","slide":2,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/7u54zido","slide":2,"text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/ed8bat47","slide":2,"text":"왜 이 문제를 풀어야 하나","textPreview":"왜 이 문제를 풀어야 하나","textChars":14,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":2,"text":"비용계획 실무의 병목은 입력 누락보다, 검토자가 직접 선별하고 질문을 설계하는 반복 업무에 있다.","textPreview":"비용계획 실무의 병목은 입력 누락보다, 검토자가 직접 선별하고 질문을 설계하는 반복 업무에 있다.","textChars":54,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":2,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":2,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":2,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":2,"text":"재무관리 담당자 1명이 수십~수백 건을 읽고 비교하고 질문을 정리하는 구조 자체가 병목이다.","textPreview":"재무관리 담당자 1명이 수십~수백 건을 읽고 비교하고 질문을 정리하는 구조 자체가 병목이다.","textChars":51,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/wval87ed","slide":2,"bbox":[72,250,340,350]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":2,"text":"Workload","textPreview":"Workload","textChars":8,"textLines":1,"bbox":[96,280,100,18]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":2,"text":"수십~수백 건\n수작업 검토","textPreview":"수십~수백 건 | 수작업 검토","textChars":14,"textLines":2,"bbox":[96,320,180,90]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":2,"text":"• 모든 신청건을 처음부터 다시 읽기","textPreview":"• 모든 신청건을 처음부터 다시 읽기","textChars":20,"textLines":1,"bbox":[96,436,276,38]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":2,"text":"• 무엇을 먼저 볼지 우선순위 정하기","textPreview":"• 무엇을 먼저 볼지 우선순위 정하기","textChars":20,"textLines":1,"bbox":[96,480,276,38]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":2,"text":"• 답변이 오면 다시 비교하고 다시 판단하기","textPreview":"• 답변이 오면 다시 비교하고 다시 판단하기","textChars":24,"textLines":1,"bbox":[96,524,276,38]}
+{"kind":"shape","id":"sh/vahoza1g","slide":2,"bbox":[442,250,328,350]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":2,"text":"Data context","textPreview":"Data context","textChars":12,"textLines":1,"bbox":[466,280,110,18]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":2,"text":"110","textPreview":"110","textChars":3,"textLines":1,"bbox":[466,318,120,54]}
+{"kind":"textbox","id":"sh/61032lsz","slide":2,"text":"학습데이터 / Supabase 적재","textPreview":"학습데이터 / Supabase 적재","textChars":19,"textLines":1,"bbox":[466,382,220,22]}
+{"kind":"shape","id":"sh/vmtwra5g","slide":2,"bbox":[466,432,260,1]}
+{"kind":"textbox","id":"sh/nqxs72x4","slide":2,"text":"• 현업 신청 + 재무관리 검토이력 반영","textPreview":"• 현업 신청 + 재무관리 검토이력 반영","textChars":22,"textLines":1,"bbox":[466,456,240,34]}
+{"kind":"textbox","id":"sh/u54zidon","slide":2,"text":"• 승인/감액/증액/반려/근거보완 분포 포함","textPreview":"• 승인/감액/증액/반려/근거보완 분포 포함","textChars":24,"textLines":1,"bbox":[466,496,240,34]}
+{"kind":"textbox","id":"sh/5sneloj2","slide":2,"text":"• 학습데이터와 업로드 분석을 동일 화면에서 조회","textPreview":"• 학습데이터와 업로드 분석을 동일 화면에서 조회","textChars":27,"textLines":1,"bbox":[466,536,240,34]}
+{"kind":"shape","id":"sh/cbulwval","slide":2,"bbox":[800,250,408,350]}
+{"kind":"textbox","id":"sh/neloj2t8","slide":2,"text":"Practical pain","textPreview":"Practical pain","textChars":14,"textLines":1,"bbox":[824,280,120,18]}
+{"kind":"shape","id":"sh/ytsvu9kn","slide":2,"bbox":[824,320,336,62]}
+{"kind":"textbox","id":"sh/5kb6xkf6","slide":2,"text":"현업","textPreview":"현업","textChars":2,"textLines":1,"bbox":[842,334,42,18]}
+{"kind":"textbox","id":"sh/czed8v6p","slide":2,"text":"이미 적은 내용을 다시 설명하는 재질의 반복","textPreview":"이미 적은 내용을 다시 설명하는 재질의 반복","textChars":24,"textLines":1,"bbox":[894,334,244,34]}
+{"kind":"shape","id":"sh/n29gr2p8","slide":2,"bbox":[824,402,336,62]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":2,"text":"재무","textPreview":"재무","textChars":2,"textLines":1,"bbox":[842,416,42,18]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":2,"text":"기존/신규, 과거 추이, 전사 기준 판단을 경험에 의존","textPreview":"기존/신규, 과거 추이, 전사 기준 판단을 경험에 의존","textChars":30,"textLines":1,"bbox":[894,416,244,34]}
+{"kind":"shape","id":"sh/x4nap4r6","slide":2,"bbox":[824,484,336,62]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":2,"text":"공통","textPreview":"공통","textChars":2,"textLines":1,"bbox":[842,498,42,18]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":2,"text":"검토 속도와 질문 품질이 담당자 역량에 따라 달라짐","textPreview":"검토 속도와 질문 품질이 담당자 역량에 따라 달라짐","textChars":28,"textLines":1,"bbox":[894,498,244,34]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":2,"text":"Problem framing / bottleneck and evidence","textPreview":"Problem framing / bottleneck and evidence","textChars":41,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/gl5d39","slide":2,"text":""}
+{"kind":"slide","id":"sl/rd3z11","slide":3,"title":"03","textShapes":34}
+{"kind":"shape","id":"sh/5sneloj2","slide":3,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/u54zidon","slide":3,"text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/nqxs72x4","slide":3,"text":"AS-IS 업무흐름","textPreview":"AS-IS 업무흐름","textChars":10,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/czed8v6p","slide":3,"text":"현업은 Excel 요약본과 첨부 보고서를 제출하고, 재무관리 담당자는 원문 확인과 재질의를 반복한다.","textPreview":"현업은 Excel 요약본과 첨부 보고서를 제출하고, 재무관리 담당자는 원문 확인과 재질의를 반복한다.","textChars":56,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/5kb6xkf6","slide":3,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/ytsvu9kn","slide":3,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/neloj2t8","slide":3,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/gn29gr2p","slide":3,"text":"시간이 가장 오래 걸리는 지점은 누락 탐지가 아니라 원문 재확인, 특이건 선별, 질문 설계다.","textPreview":"시간이 가장 오래 걸리는 지점은 누락 탐지가 아니라 원문 재확인, 특이건 선별, 질문 설계다.","textChars":52,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/58z25kb6","slide":3,"bbox":[72,286,150,112]}
+{"kind":"textbox","id":"sh/d8bat47y","slide":3,"text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[72,238,24,24]}
+{"kind":"textbox","id":"sh/knih4byh","slide":3,"text":"현업 작성","textPreview":"현업 작성","textChars":5,"textLines":1,"bbox":[102,238,120,22]}
+{"kind":"textbox","id":"sh/v6psfil0","slide":3,"text":"Excel 요약본\n+ Word/PPT 첨부","textPreview":"Excel 요약본 | + Word/PPT 첨부","textChars":23,"textLines":2,"bbox":[88,314,118,52]}
+{"kind":"textbox","id":"sh/2lszqtcj","slide":3,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[228,322,26,22]}
+{"kind":"shape","id":"sh/d0z61032","slide":3,"bbox":[260,286,150,112]}
+{"kind":"textbox","id":"sh/kf6dcbul","slide":3,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[260,238,24,24]}
+{"kind":"textbox","id":"sh/vu9knih4","slide":3,"text":"제출/취합","textPreview":"제출/취합","textChars":5,"textLines":1,"bbox":[290,238,120,22]}
+{"kind":"textbox","id":"sh/29gr2p8n","slide":3,"text":"신청건 일괄 수신","textPreview":"신청건 일괄 수신","textChars":9,"textLines":1,"bbox":[276,314,118,52]}
+{"kind":"textbox","id":"sh/donyd0z6","slide":3,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[416,322,26,22]}
+{"kind":"shape","id":"sh/k3q5o7qp","slide":3,"bbox":[448,286,150,112]}
+{"kind":"textbox","id":"sh/kb6xkf6d","slide":3,"text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[448,238,24,24]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":3,"text":"원문 확인","textPreview":"원문 확인","textChars":5,"textLines":1,"bbox":[478,238,120,22]}
+{"kind":"textbox","id":"sh/25kb6xkf","slide":3,"text":"요약본과 첨부 비교","textPreview":"요약본과 첨부 비교","textChars":10,"textLines":1,"bbox":[464,314,118,52]}
+{"kind":"textbox","id":"sh/rqd4vmtw","slide":3,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[604,322,26,22]}
+{"kind":"shape","id":"sh/kzupwb2h","slide":3,"bbox":[636,286,150,112]}
+{"kind":"textbox","id":"sh/9knih4by","slide":3,"text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[636,238,24,24]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":3,"text":"특이사항 판단","textPreview":"특이사항 판단","textChars":7,"textLines":1,"bbox":[666,238,120,22]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":3,"text":"기존/신규, 추이, 기준 비교","textPreview":"기존/신규, 추이, 기준 비교","textChars":16,"textLines":1,"bbox":[652,314,118,52]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":3,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[792,322,26,22]}
+{"kind":"shape","id":"sh/9gr2p8nq","slide":3,"bbox":[824,286,150,112]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":3,"text":"5","textPreview":"5","textChars":1,"textLines":1,"bbox":[824,238,24,24]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":3,"text":"질의/회신","textPreview":"질의/회신","textChars":5,"textLines":1,"bbox":[854,238,120,22]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":3,"text":"재질의·답변 대기·재검토","textPreview":"재질의·답변 대기·재검토","textChars":13,"textLines":1,"bbox":[840,314,118,52]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":3,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[980,322,26,22]}
+{"kind":"shape","id":"sh/fa9w3m94","slide":3,"bbox":[1012,286,150,112]}
+{"kind":"textbox","id":"sh/qpg3ex0n","slide":3,"text":"6","textPreview":"6","textChars":1,"textLines":1,"bbox":[1012,238,24,24]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":3,"text":"1차 판단","textPreview":"1차 판단","textChars":5,"textLines":1,"bbox":[1042,238,120,22]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":3,"text":"승인/감액/증액/반려 준비","textPreview":"승인/감액/증액/반려 준비","textChars":14,"textLines":1,"bbox":[1028,314,118,52]}
+{"kind":"shape","id":"sh/je9cvixc","slide":3,"bbox":[72,470,1136,126]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":3,"text":"Time sink","textPreview":"Time sink","textChars":9,"textLines":1,"bbox":[96,496,100,18]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":3,"text":"• 현업 설명이 Excel과 별도 보고서로 분산되어 있어 검토자가 직접 원문을 다시 읽어야 함","textPreview":"• 현업 설명이 Excel과 별도 보고서로 분산되어 있어 검토자가 직접 원문을 다시 읽어야 함","textChars":52,"textLines":1,"bbox":[96,528,1010,22]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":3,"text":"• 기존/신규, 과거 추이, 전사 기준, CPI 비교를 담당자 경험과 관행에 의존해 판단함","textPreview":"• 기존/신규, 과거 추이, 전사 기준, CPI 비교를 담당자 경험과 관행에 의존해 판단함","textChars":50,"textLines":1,"bbox":[96,556,1010,22]}
+{"kind":"textbox","id":"sh/83itgfml","slide":3,"text":"• 특이건 선별과 질문 작성이 수작업이라 동일한 판단을 반복하고 재질의 왕복으로 시간이 누적됨","textPreview":"• 특이건 선별과 질문 작성이 수작업이라 동일한 판단을 반복하고 재질의 왕복으로 시간이 누적됨","textChars":52,"textLines":1,"bbox":[96,584,1010,22]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":3,"text":"As-Is workflow","textPreview":"As-Is workflow","textChars":14,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/rd3z11","slide":3,"text":""}
+{"kind":"slide","id":"sl/ysl50z","slide":4,"title":"04","textShapes":26}
+{"kind":"shape","id":"sh/5gbq1ory","slide":4,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":4,"text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":4,"text":"To-Be: 협업형 AI 검토 흐름","textPreview":"To-Be: 협업형 AI 검토 흐름","textChars":19,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":4,"text":"입력-처리-출력 구조로 재무관리 담당자의 1차 판단 준비를 자동화한다.","textPreview":"입력-처리-출력 구조로 재무관리 담당자의 1차 판단 준비를 자동화한다.","textChars":39,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/54zidony","slide":4,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/udg7adsj","slide":4,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":4,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/cfa9w3m9","slide":4,"text":"AI는 결론을 자동 확정하지 않고, 사람이 더 빨리 판단할 수 있는 검토 브리프를 만든다.","textPreview":"AI는 결론을 자동 확정하지 않고, 사람이 더 빨리 판단할 수 있는 검토 브리프를 만든다.","textChars":50,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/1032lszq","slide":4,"bbox":[72,260,222,296]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":4,"text":"Input","textPreview":"Input","textChars":5,"textLines":1,"bbox":[96,288,70,18]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":4,"text":"현업 예산신청\nExcel","textPreview":"현업 예산신청 | Excel","textChars":13,"textLines":2,"bbox":[96,332,160,74]}
+{"kind":"textbox","id":"sh/fmlkjm1c","slide":4,"text":"• 정해진 양식의 요약본","textPreview":"• 정해진 양식의 요약본","textChars":13,"textLines":1,"bbox":[96,442,150,30]}
+{"kind":"textbox","id":"sh/q1orytsv","slide":4,"text":"• 세부 설명은 첨부 보고서","textPreview":"• 세부 설명은 첨부 보고서","textChars":15,"textLines":1,"bbox":[96,478,150,30]}
+{"kind":"textbox","id":"sh/1gvy90je","slide":4,"text":"• 학습데이터와 함께 비교","textPreview":"• 학습데이터와 함께 비교","textChars":14,"textLines":1,"bbox":[96,514,150,30]}
+{"kind":"textbox","id":"sh/8z25kb6x","slide":4,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[316,388,28,26]}
+{"kind":"shape","id":"sh/je9cvixc","slide":4,"bbox":[362,260,514,296]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":4,"text":"Process","textPreview":"Process","textChars":7,"textLines":1,"bbox":[386,288,90,18]}
+{"kind":"shape","id":"sh/xczed8v6","slide":4,"bbox":[386,330,466,30]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":4,"text":"1. 신규/기존 구분","textPreview":"1. 신규/기존 구분","textChars":11,"textLines":1,"bbox":[402,336,420,18]}
+{"kind":"shape","id":"sh/47y1kre1","slide":4,"bbox":[386,372,466,30]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":4,"text":"2. 추세 비교 / 기준 계산","textPreview":"2. 추세 비교 / 기준 계산","textChars":16,"textLines":1,"bbox":[402,378,420,18]}
+{"kind":"shape","id":"sh/m1cfa9w3","slide":4,"bbox":[386,414,466,30]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":4,"text":"3. 메인 LLM AI 1차 검토","textPreview":"3. 메인 LLM AI 1차 검토","textChars":18,"textLines":1,"bbox":[402,420,420,18]}
+{"kind":"shape","id":"sh/4vmtwra5","slide":4,"bbox":[386,456,466,30]}
+{"kind":"textbox","id":"sh/tgfmlkjm","slide":4,"text":"4. verifier 재검증","textPreview":"4. verifier 재검증","textChars":15,"textLines":1,"bbox":[402,462,420,18]}
+{"kind":"shape","id":"sh/mp0bi9s3","slide":4,"bbox":[386,498,466,30]}
+{"kind":"textbox","id":"sh/bat47y1k","slide":4,"text":"5. 질문 품질 검수","textPreview":"5. 질문 품질 검수","textChars":11,"textLines":1,"bbox":[402,504,420,18]}
+{"kind":"textbox","id":"sh/4nap4r65","slide":4,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[894,388,28,26]}
+{"kind":"shape","id":"sh/t83itgfm","slide":4,"bbox":[940,260,268,296]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":4,"text":"Output","textPreview":"Output","textChars":6,"textLines":1,"bbox":[964,288,80,18]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":4,"text":"• AI 분석결과","textPreview":"• AI 분석결과","textChars":9,"textLines":1,"bbox":[964,338,210,38]}
+{"kind":"textbox","id":"sh/54zidony","slide":4,"text":"• AI 신뢰도","textPreview":"• AI 신뢰도","textChars":8,"textLines":1,"bbox":[964,382,210,38]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":4,"text":"• 재무관리 메모","textPreview":"• 재무관리 메모","textChars":9,"textLines":1,"bbox":[964,426,210,38]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":4,"text":"• 현업 보완요청","textPreview":"• 현업 보완요청","textChars":9,"textLines":1,"bbox":[964,470,210,38]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":4,"text":"• 상세 브리프","textPreview":"• 상세 브리프","textChars":8,"textLines":1,"bbox":[964,514,210,38]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":4,"text":"To-Be operating model","textPreview":"To-Be operating model","textChars":21,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/ysl50z","slide":4,"text":""}
+{"kind":"slide","id":"sl/77vpvy","slide":5,"title":"05","textShapes":28}
+{"kind":"shape","id":"sh/90je9cvi","slide":5,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":5,"text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":5,"text":"멀티에이전트 구조","textPreview":"멀티에이전트 구조","textChars":9,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":5,"text":"메인 LLM이 최종 AI 분석결과를 판단하고, verifier와 질문 검수 에이전트가 실무 사용성을 보강한다.","textPreview":"메인 LLM이 최종 AI 분석결과를 판단하고, verifier와 질문 검수 에이전트가 실무 사용성을 보강한다.","textChars":61,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":5,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/y1kre1w7","slide":5,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":5,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":5,"text":"핵심은 ‘좋은 결과’뿐 아니라 ‘현업에 바로 보낼 수 있는 질문’을 만드는 것이다.","textPreview":"핵심은 ‘좋은 결과’뿐 아니라 ‘현업에 바로 보낼 수 있는 질문’을 만드는 것이다.","textChars":46,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":5,"bbox":[80,280,180,76]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":5,"text":"입력 데이터","textPreview":"입력 데이터","textChars":6,"textLines":1,"bbox":[102,296,120,18]}
+{"kind":"textbox","id":"sh/cvixczed","slide":5,"text":"신청 원문 / KPI /\n세부내역","textPreview":"신청 원문 / KPI / | 세부내역","textChars":18,"textLines":2,"bbox":[102,322,136,32]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[278,308,24,20]}
+{"kind":"shape","id":"sh/upwb2hwf","slide":5,"bbox":[320,280,194,76]}
+{"kind":"textbox","id":"sh/54zidony","slide":5,"text":"Baseline signal","textPreview":"Baseline signal","textChars":15,"textLines":1,"bbox":[342,296,132,18]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":5,"text":"구분 / 증가율 /\n기준 계산","textPreview":"구분 / 증가율 / | 기준 계산","textChars":16,"textLines":2,"bbox":[342,322,152,32]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[532,308,24,20]}
+{"kind":"shape","id":"sh/udg7adsj","slide":5,"bbox":[556,248,260,116]}
+{"kind":"textbox","id":"sh/1032lszq","slide":5,"text":"메인 LLM 판단","textPreview":"메인 LLM 판단","textChars":9,"textLines":1,"bbox":[580,268,210,20]}
+{"kind":"textbox","id":"sh/cfa9w3m9","slide":5,"text":"• AI 분석결과 결정","textPreview":"• AI 분석결과 결정","textChars":12,"textLines":1,"bbox":[580,306,200,14]}
+{"kind":"textbox","id":"sh/obm58z25","slide":5,"text":"• 신뢰도 점수 판단","textPreview":"• 신뢰도 점수 판단","textChars":11,"textLines":1,"bbox":[580,326,200,14]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":5,"text":"• 질문 후보 생성","textPreview":"• 질문 후보 생성","textChars":10,"textLines":1,"bbox":[580,346,200,14]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":5,"text":"↓","textPreview":"↓","textChars":1,"textLines":1,"bbox":[674,376,24,20]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":5,"bbox":[556,412,250,76]}
+{"kind":"textbox","id":"sh/oza1gvy9","slide":5,"text":"verifier 재검증","textPreview":"verifier 재검증","textChars":12,"textLines":1,"bbox":[580,434,180,18]}
+{"kind":"textbox","id":"sh/hk3q5o7q","slide":5,"text":"유사사례 / 정책 정합성 확인","textPreview":"유사사례 / 정책 정합성 확인","textChars":16,"textLines":1,"bbox":[580,458,200,18]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[818,436,24,20]}
+{"kind":"shape","id":"sh/zed8v6ps","slide":5,"bbox":[856,412,210,76]}
+{"kind":"textbox","id":"sh/orytsvu9","slide":5,"text":"질문 품질 검수","textPreview":"질문 품질 검수","textChars":8,"textLines":1,"bbox":[880,434,160,18]}
+{"kind":"textbox","id":"sh/hcrmhk3q","slide":5,"text":"중복 질문 제거 / 재작성","textPreview":"중복 질문 제거 / 재작성","textChars":14,"textLines":1,"bbox":[880,458,166,18]}
+{"kind":"textbox","id":"sh/72x4nap4","slide":5,"text":"→","textPreview":"→","textChars":1,"textLines":1,"bbox":[1074,436,24,20]}
+{"kind":"shape","id":"sh/ih4byhgn","slide":5,"bbox":[1110,412,98,76]}
+{"kind":"textbox","id":"sh/p8nqxs72","slide":5,"text":"브리프","textPreview":"브리프","textChars":3,"textLines":1,"bbox":[1122,434,74,18]}
+{"kind":"textbox","id":"sh/0nuxc3yl","slide":5,"text":"반영","textPreview":"반영","textChars":2,"textLines":1,"bbox":[1122,458,74,18]}
+{"kind":"shape","id":"sh/7ed8bat4","slide":5,"bbox":[80,544,1128,66]}
+{"kind":"textbox","id":"sh/itgfmlkj","slide":5,"text":"Difference","textPreview":"Difference","textChars":10,"textLines":1,"bbox":[102,566,80,16]}
+{"kind":"textbox","id":"sh/pkzupwb2","slide":5,"text":"단순 규칙 엔진이 아니라, 메인 판단 + 재검증 + 질문 품질 보정까지 포함한 실무형 검토 에이전트 구조","textPreview":"단순 규칙 엔진이 아니라, 메인 판단 + 재검증 + 질문 품질 보정까지 포함한 실무형 검토 에이전트 구조","textChars":58,"textLines":1,"bbox":[194,562,980,22]}
+{"kind":"textbox","id":"sh/0z61032l","slide":5,"text":"Multi-agent architecture","textPreview":"Multi-agent architecture","textChars":24,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/77vpvy","slide":5,"text":""}
+{"kind":"slide","id":"sl/w84j11","slide":6,"title":"06","textShapes":25}
+{"kind":"shape","id":"sh/fmlkjm1c","slide":6,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":6,"text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":6,"text":"대시보드와 사용자 흐름","textPreview":"대시보드와 사용자 흐름","textChars":12,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":6,"text":"메일 왕복이 아니라 한 화면에서 목록 선별, 브리프 확인, 1차 판단까지 연결한다.","textPreview":"메일 왕복이 아니라 한 화면에서 목록 선별, 브리프 확인, 1차 판단까지 연결한다.","textChars":46,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/je9cvixc","slide":6,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/8z25kb6x","slide":6,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/1gvy90je","slide":6,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/qpg3ex0n","slide":6,"text":"재무관리 담당자는 목록에서 먼저 볼 건을 고르고, 우측 브리프에서 바로 검토 메모와 1차 판단을 남긴다.","textPreview":"재무관리 담당자는 목록에서 먼저 볼 건을 고르고, 우측 브리프에서 바로 검토 메모와 1차 판단을 남긴다.","textChars":58,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/fa9w3m94","slide":6,"bbox":[72,256,1136,350]}
+{"kind":"shape","id":"sh/je9cvixc","slide":6,"bbox":[92,278,218,306]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":6,"text":"1. Filter","textPreview":"1. Filter","textChars":9,"textLines":1,"bbox":[110,296,100,18]}
+{"kind":"textbox","id":"sh/1gvy90je","slide":6,"text":"AI 분석 결과 / 신뢰도","textPreview":"AI 분석 결과 / 신뢰도","textChars":14,"textLines":1,"bbox":[110,324,182,28]}
+{"kind":"shape","id":"sh/8z25kb6x","slide":6,"bbox":[338,278,372,306]}
+{"kind":"textbox","id":"sh/fmlkjm1c","slide":6,"text":"2. List","textPreview":"2. List","textChars":7,"textLines":1,"bbox":[356,296,100,18]}
+{"kind":"textbox","id":"sh/q1orytsv","slide":6,"text":"신청건 목록 / 업무 흐름","textPreview":"신청건 목록 / 업무 흐름","textChars":14,"textLines":1,"bbox":[356,324,336,28]}
+{"kind":"shape","id":"sh/xs72x4na","slide":6,"bbox":[738,278,450,306]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":6,"text":"3. Brief","textPreview":"3. Brief","textChars":8,"textLines":1,"bbox":[756,296,100,18]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":6,"text":"협업 브리프 / 1차 판단","textPreview":"협업 브리프 / 1차 판단","textChars":14,"textLines":1,"bbox":[756,324,414,28]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":6,"text":"• 전체 / 승인 / 감액 / 증액 / 반려 / 근거보완","textPreview":"• 전체 / 승인 / 감액 / 증액 / 반려 / 근거보완","textChars":31,"textLines":1,"bbox":[110,380,176,42]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":6,"text":"• 높음 / 중간 / 낮음","textPreview":"• 높음 / 중간 / 낮음","textChars":14,"textLines":1,"bbox":[110,428,176,42]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":6,"text":"• 먼저 볼 건 우선 선별","textPreview":"• 먼저 볼 건 우선 선별","textChars":14,"textLines":1,"bbox":[110,476,176,42]}
+{"kind":"textbox","id":"sh/gn29gr2p","slide":6,"text":"• 학습데이터 110건 로드","textPreview":"• 학습데이터 110건 로드","textChars":15,"textLines":1,"bbox":[356,380,320,38]}
+{"kind":"textbox","id":"sh/58z25kb6","slide":6,"text":"• 업로드 후 AI 분석 일괄 실행","textPreview":"• 업로드 후 AI 분석 일괄 실행","textChars":19,"textLines":1,"bbox":[356,424,320,38]}
+{"kind":"textbox","id":"sh/y90je9cv","slide":6,"text":"• 상태와 결과가 목록에 반영","textPreview":"• 상태와 결과가 목록에 반영","textChars":16,"textLines":1,"bbox":[356,468,320,38]}
+{"kind":"textbox","id":"sh/nuxc3ylc","slide":6,"text":"• 업무유형 / AI 결과 / 신뢰도 확인","textPreview":"• 업무유형 / AI 결과 / 신뢰도 확인","textChars":23,"textLines":1,"bbox":[356,512,320,38]}
+{"kind":"textbox","id":"sh/gbq1oryt","slide":6,"text":"• AI 분석결과 / AI 신뢰도 / 근거","textPreview":"• AI 분석결과 / AI 신뢰도 / 근거","textChars":23,"textLines":1,"bbox":[756,380,380,38]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":6,"text":"• AI 종합 코멘트 / 현업 보완요청","textPreview":"• AI 종합 코멘트 / 현업 보완요청","textChars":21,"textLines":1,"bbox":[756,424,380,38]}
+{"kind":"textbox","id":"sh/u54zidon","slide":6,"text":"• 재무관리 검토 메모","textPreview":"• 재무관리 검토 메모","textChars":12,"textLines":1,"bbox":[756,468,380,38]}
+{"kind":"textbox","id":"sh/nqxs72x4","slide":6,"text":"• 재무관리 1차 검토 완료","textPreview":"• 재무관리 1차 검토 완료","textChars":15,"textLines":1,"bbox":[756,512,380,38]}
+{"kind":"shape","id":"sh/donyd0z6","slide":6,"bbox":[754,514,404,44]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":6,"text":"브리프 안에서 바로 1차 판단까지 닫힌다","textPreview":"브리프 안에서 바로 1차 판단까지 닫힌다","textChars":22,"textLines":1,"bbox":[774,526,364,20]}
+{"kind":"textbox","id":"sh/vixczed8","slide":6,"text":"Dashboard operating view","textPreview":"Dashboard operating view","textChars":24,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/w84j11","slide":6,"text":""}
+{"kind":"slide","id":"sl/jbnggi","slide":7,"title":"07","textShapes":28}
+{"kind":"shape","id":"sh/byhgn29g","slide":7,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/0je9cvix","slide":7,"text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/t47y1kre","slide":7,"text":"라이브 데모 시나리오","textPreview":"라이브 데모 시나리오","textChars":11,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/il0rqd4v","slide":7,"text":"실제 발표에서는 정상 케이스 1건과 특이 케이스 1건을 비교해 보여준다.","textPreview":"실제 발표에서는 정상 케이스 1건과 특이 케이스 1건을 비교해 보여준다.","textChars":40,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/b6xkf6dc","slide":7,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/0rqd4vmt","slide":7,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/tcj6tova","slide":7,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":7,"text":"데모의 핵심은 AI 분석이 실제 검토 행동으로 이어지는지, 그리고 정상/특이 케이스가 명확히 구분되는지 보여주는 것이다.","textPreview":"데모의 핵심은 AI 분석이 실제 검토 행동으로 이어지는지, 그리고 정상/특이 케이스가 명확히 구분되는지 보여주는 것이다.","textChars":67,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/bi9s36hc","slide":7,"bbox":[72,252,628,352]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":7,"text":"Demo path","textPreview":"Demo path","textChars":9,"textLines":1,"bbox":[96,278,120,18]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":7,"text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[98,316,20,18]}
+{"kind":"shape","id":"sh/90je9cvi","slide":7,"bbox":[126,312,540,28]}
+{"kind":"textbox","id":"sh/gfmlkjm1","slide":7,"text":"학습데이터 110건이 로드된 대시보드 확인","textPreview":"학습데이터 110건이 로드된 대시보드 확인","textChars":23,"textLines":1,"bbox":[142,318,504,18]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":7,"text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[98,358,20,18]}
+{"kind":"shape","id":"sh/y1kre1w7","slide":7,"bbox":[126,354,540,28]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":7,"text":"현업 비용신청 파일 입력","textPreview":"현업 비용신청 파일 입력","textChars":13,"textLines":1,"bbox":[142,360,504,18]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":7,"text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[98,400,20,18]}
+{"kind":"shape","id":"sh/nih4byhg","slide":7,"bbox":[126,396,540,28]}
+{"kind":"textbox","id":"sh/yxobm58z","slide":7,"text":"AI 분석 일괄 실행","textPreview":"AI 분석 일괄 실행","textChars":11,"textLines":1,"bbox":[142,402,504,18]}
+{"kind":"textbox","id":"sh/61032lsz","slide":7,"text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[98,442,20,18]}
+{"kind":"shape","id":"sh/vmtwra5g","slide":7,"bbox":[126,438,540,28]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":7,"text":"정상 케이스 1건 브리프 확인","textPreview":"정상 케이스 1건 브리프 확인","textChars":16,"textLines":1,"bbox":[142,444,504,18]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":7,"text":"5","textPreview":"5","textChars":1,"textLines":1,"bbox":[98,484,20,18]}
+{"kind":"shape","id":"sh/6dcbulwv","slide":7,"bbox":[126,480,540,28]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":7,"text":"특이 케이스 1건 브리프 확인","textPreview":"특이 케이스 1건 브리프 확인","textChars":16,"textLines":1,"bbox":[142,486,504,18]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":7,"text":"6","textPreview":"6","textChars":1,"textLines":1,"bbox":[98,526,20,18]}
+{"kind":"shape","id":"sh/d4vmtwra","slide":7,"bbox":[126,522,540,28]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":7,"text":"재무관리 1차 검토 완료","textPreview":"재무관리 1차 검토 완료","textChars":13,"textLines":1,"bbox":[142,528,504,18]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":7,"bbox":[736,252,472,164]}
+{"kind":"textbox","id":"sh/l87ed8ba","slide":7,"text":"정상 케이스","textPreview":"정상 케이스","textChars":6,"textLines":1,"bbox":[762,278,120,20]}
+{"kind":"textbox","id":"sh/sneloj2t","slide":7,"text":"• AI 분석결과: 승인","textPreview":"• AI 분석결과: 승인","textChars":13,"textLines":1,"bbox":[762,320,400,28]}
+{"kind":"textbox","id":"sh/32lszqtc","slide":7,"text":"• AI 신뢰도: 높음","textPreview":"• AI 신뢰도: 높음","textChars":12,"textLines":1,"bbox":[762,354,400,28]}
+{"kind":"textbox","id":"sh/ahoza1gv","slide":7,"text":"• 불필요한 보완질문 없음","textPreview":"• 불필요한 보완질문 없음","textChars":14,"textLines":1,"bbox":[762,388,400,28]}
+{"kind":"shape","id":"sh/lkjm1cfa","slide":7,"bbox":[736,440,472,164]}
+{"kind":"textbox","id":"sh/szqtcj6t","slide":7,"text":"특이 케이스","textPreview":"특이 케이스","textChars":6,"textLines":1,"bbox":[762,466,120,20]}
+{"kind":"textbox","id":"sh/3ex0nuxc","slide":7,"text":"• AI 분석결과: 감액 또는 근거보완필요","textPreview":"• AI 분석결과: 감액 또는 근거보완필요","textChars":23,"textLines":1,"bbox":[762,508,400,28]}
+{"kind":"textbox","id":"sh/at47y1kr","slide":7,"text":"• AI 신뢰도: 중간/낮음","textPreview":"• AI 신뢰도: 중간/낮음","textChars":15,"textLines":1,"bbox":[762,542,400,28]}
+{"kind":"textbox","id":"sh/loj2t83i","slide":7,"text":"• 증가율 초과 또는 산출근거 부족 확인","textPreview":"• 증가율 초과 또는 산출근거 부족 확인","textChars":22,"textLines":1,"bbox":[762,576,400,28]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":7,"text":"Live demo path","textPreview":"Live demo path","textChars":14,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/jbnggi","slide":7,"text":""}
+{"kind":"slide","id":"sl/micvav","slide":8,"title":"08","textShapes":17}
+{"kind":"shape","id":"sh/itgfmlkj","slide":8,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/pkzupwb2","slide":8,"text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/0z61032l","slide":8,"text":"실무 적용 가치","textPreview":"실무 적용 가치","textChars":8,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/72x4nap4","slide":8,"text":"전체 자동화보다 검토 병목 구간을 먼저 줄이는 것이 현실적인 적용 전략이다.","textPreview":"전체 자동화보다 검토 병목 구간을 먼저 줄이는 것이 현실적인 적용 전략이다.","textChars":42,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/ih4byhgn","slide":8,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/p8nqxs72","slide":8,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/0nuxc3yl","slide":8,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/7y1kre1w","slide":8,"text":"업무 전체 자동화보다, 먼저 볼 건을 고르고 질문을 잘 만드는 자동화가 더 빠르게 실무 가치를 만든다.","textPreview":"업무 전체 자동화보다, 먼저 볼 건을 고르고 질문을 잘 만드는 자동화가 더 빠르게 실무 가치를 만든다.","textChars":57,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/ed8v6psf","slide":8,"bbox":[72,252,540,350]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":8,"text":"Before","textPreview":"Before","textChars":6,"textLines":1,"bbox":[96,280,100,22]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":8,"text":"• 담당자가 모든 신청건을 처음부터 다시 읽음","textPreview":"• 담당자가 모든 신청건을 처음부터 다시 읽음","textChars":25,"textLines":1,"bbox":[96,338,450,52]}
+{"kind":"textbox","id":"sh/qpg3ex0n","slide":8,"text":"• 특이건 선별과 질문 설계를 수작업으로 반복","textPreview":"• 특이건 선별과 질문 설계를 수작업으로 반복","textChars":25,"textLines":1,"bbox":[96,396,450,52]}
+{"kind":"textbox","id":"sh/fa9w3m94","slide":8,"text":"• 메일/문서 왕복으로 답변 대기와 재검토 발생","textPreview":"• 메일/문서 왕복으로 답변 대기와 재검토 발생","textChars":26,"textLines":1,"bbox":[96,454,450,52]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":8,"text":"• 검토 품질이 담당자 경험에 크게 의존","textPreview":"• 검토 품질이 담당자 경험에 크게 의존","textChars":22,"textLines":1,"bbox":[96,512,450,52]}
+{"kind":"shape","id":"sh/x4nap4r6","slide":8,"bbox":[668,252,540,350]}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":8,"text":"After","textPreview":"After","textChars":5,"textLines":1,"bbox":[692,280,100,22]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":8,"text":"• AI가 먼저 볼 건을 선별하고 우선순위를 정리","textPreview":"• AI가 먼저 볼 건을 선별하고 우선순위를 정리","textChars":27,"textLines":1,"bbox":[692,338,450,52]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":8,"text":"• 기존/신규별 다른 검토 프레임을 일관되게 적용","textPreview":"• 기존/신규별 다른 검토 프레임을 일관되게 적용","textChars":27,"textLines":1,"bbox":[692,396,450,52]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":8,"text":"• 브리프에서 질문·근거·메모를 한 번에 확인","textPreview":"• 브리프에서 질문·근거·메모를 한 번에 확인","textChars":25,"textLines":1,"bbox":[692,454,450,52]}
+{"kind":"textbox","id":"sh/lwval87e","slide":8,"text":"• 재무관리 1차 판단 기록이 구조화됨","textPreview":"• 재무관리 1차 판단 기록이 구조화됨","textChars":21,"textLines":1,"bbox":[692,512,450,52]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":8,"text":"Business value","textPreview":"Business value","textChars":14,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/micvav","slide":8,"text":""}
+{"kind":"slide","id":"sl/osdaea","slide":9,"title":"09","textShapes":24}
+{"kind":"shape","id":"sh/3m94fu18","slide":9,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":9,"text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":9,"text":"검증과 안전장치","textPreview":"검증과 안전장치","textChars":8,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/adsji5sn","slide":9,"text":"실무에 쓰기 위해서는 정확도뿐 아니라 재현성과 사람 승인 경계가 분명해야 한다.","textPreview":"실무에 쓰기 위해서는 정확도뿐 아니라 재현성과 사람 승인 경계가 분명해야 한다.","textChars":44,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":9,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/sji5snel","slide":9,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":9,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/ap4r65wj","slide":9,"text":"대표 검증셋 기준 재현성과 질문 품질은 통과했지만, 엣지 입력 해석은 추가 보정이 필요하다.","textPreview":"대표 검증셋 기준 재현성과 질문 품질은 통과했지만, 엣지 입력 해석은 추가 보정이 필요하다.","textChars":51,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/za1gvy90","slide":9,"bbox":[72,252,572,344]}
+{"kind":"textbox","id":"sh/z61032ls","slide":9,"text":"Validation scorecard","textPreview":"Validation scorecard","textChars":20,"textLines":1,"bbox":[96,278,180,18]}
+{"kind":"shape","id":"sh/al87ed8b","slide":9,"bbox":[96,320,524,34]}
+{"kind":"textbox","id":"sh/hcrmhk3q","slide":9,"text":"실시간 API 재검증","textPreview":"실시간 API 재검증","textChars":11,"textLines":1,"bbox":[112,328,260,18]}
+{"kind":"textbox","id":"sh/orytsvu9","slide":9,"text":"15 / 15 = 100.0%","textPreview":"15 / 15 = 100.0%","textChars":16,"textLines":1,"bbox":[390,328,210,18]}
+{"kind":"shape","id":"sh/zupwb2hw","slide":9,"bbox":[96,370,524,34]}
+{"kind":"textbox","id":"sh/a9w3m94f","slide":9,"text":"신뢰도 정책 일치","textPreview":"신뢰도 정책 일치","textChars":9,"textLines":1,"bbox":[112,378,260,18]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":9,"text":"15 / 15 = 100.0%","textPreview":"15 / 15 = 100.0%","textChars":16,"textLines":1,"bbox":[390,378,210,18]}
+{"kind":"shape","id":"sh/sfil0rqd","slide":9,"bbox":[96,420,524,34]}
+{"kind":"textbox","id":"sh/zqtcj6to","slide":9,"text":"승인건 질문 누수","textPreview":"승인건 질문 누수","textChars":9,"textLines":1,"bbox":[112,428,260,18]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":9,"text":"0건","textPreview":"0건","textChars":2,"textLines":1,"bbox":[390,428,210,18]}
+{"kind":"shape","id":"sh/ed8bat47","slide":9,"bbox":[96,470,524,34]}
+{"kind":"textbox","id":"sh/7u54zido","slide":9,"text":"일반형 질문 누수","textPreview":"일반형 질문 누수","textChars":9,"textLines":1,"bbox":[112,478,260,18]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":9,"text":"0건","textPreview":"0건","textChars":2,"textLines":1,"bbox":[390,478,210,18]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":9,"bbox":[96,520,524,34]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":9,"text":"엣지셋 통과율","textPreview":"엣지셋 통과율","textChars":7,"textLines":1,"bbox":[112,528,260,18]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":9,"text":"2 / 5 = 40.0%","textPreview":"2 / 5 = 40.0%","textChars":13,"textLines":1,"bbox":[390,528,210,18]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":9,"bbox":[676,252,532,344]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":9,"text":"Safety principles","textPreview":"Safety principles","textChars":17,"textLines":1,"bbox":[700,278,160,18]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":9,"text":"• 최종 승인/감액/증액/반려를 자동 확정하지 않음","textPreview":"• 최종 승인/감액/증액/반려를 자동 확정하지 않음","textChars":28,"textLines":1,"bbox":[700,320,450,46]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":9,"text":"• 메인 LLM 결과를 verifier가 다시 확인","textPreview":"• 메인 LLM 결과를 verifier가 다시 확인","textChars":28,"textLines":1,"bbox":[700,372,450,46]}
+{"kind":"textbox","id":"sh/tgfmlkjm","slide":9,"text":"• 같은 입력은 캐시 재사용으로 결과 안정화","textPreview":"• 같은 입력은 캐시 재사용으로 결과 안정화","textChars":24,"textLines":1,"bbox":[700,424,450,46]}
+{"kind":"textbox","id":"sh/4vmtwra5","slide":9,"text":"• 질문 검수 에이전트가 중복 질문 제거","textPreview":"• 질문 검수 에이전트가 중복 질문 제거","textChars":22,"textLines":1,"bbox":[700,476,450,46]}
+{"kind":"textbox","id":"sh/bat47y1k","slide":9,"text":"• LLM 실패 시 baseline signal 기반 fallback 가능","textPreview":"• LLM 실패 시 baseline signal 기반 fallback 가능","textChars":41,"textLines":1,"bbox":[700,528,450,46]}
+{"kind":"textbox","id":"sh/mp0bi9s3","slide":9,"text":"Validation / guardrails","textPreview":"Validation / guardrails","textChars":23,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/osdaea","slide":9,"text":""}
+{"kind":"slide","id":"sl/f1fogg","slide":10,"title":"10","textShapes":27}
+{"kind":"shape","id":"sh/e1w7mp0b","slide":10,"bbox":[72,42,56,4]}
+{"kind":"textbox","id":"sh/psfil0rq","slide":10,"text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[72,58,40,18]}
+{"kind":"textbox","id":"sh/w7mp0bi9","slide":10,"text":"한계와 다음 단계","textPreview":"한계와 다음 단계","textChars":9,"textLines":1,"bbox":[72,86,980,44]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":10,"text":"완성형 자동화가 아니라, 가장 병목인 검토 준비 구간을 먼저 줄이는 MVP다.","textPreview":"완성형 자동화가 아니라, 가장 병목인 검토 준비 구간을 먼저 줄이는 MVP다.","textChars":43,"textLines":1,"bbox":[72,132,980,26]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":10,"text":"Expense Planning Review AI","textPreview":"Expense Planning Review AI","textChars":26,"textLines":1,"bbox":[988,56,220,18]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":10,"bbox":[72,172,1136,44]}
+{"kind":"textbox","id":"sh/wval87ed","slide":10,"text":"Key takeaway","textPreview":"Key takeaway","textChars":12,"textLines":1,"bbox":[90,184,120,18]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":10,"text":"이 프로토타입의 가치는 ‘모든 것을 다 했다’가 아니라 ‘가장 병목인 구간을 실제로 줄인다’는 데 있다.","textPreview":"이 프로토타입의 가치는 ‘모든 것을 다 했다’가 아니라 ‘가장 병목인 구간을 실제로 줄인다’는 데 있다.","textChars":58,"textLines":1,"bbox":[214,182,966,22]}
+{"kind":"shape","id":"sh/eloj2t83","slide":10,"bbox":[72,256,344,326]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":10,"text":"Now","textPreview":"Now","textChars":3,"textLines":1,"bbox":[96,280,70,20]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":10,"text":"지금 구현한 것","textPreview":"지금 구현한 것","textChars":8,"textLines":1,"bbox":[96,314,240,26]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":10,"text":"• 학습데이터 110건 로드","textPreview":"• 학습데이터 110건 로드","textChars":15,"textLines":1,"bbox":[96,366,280,40]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":10,"text":"• 업로드형 AI 분석","textPreview":"• 업로드형 AI 분석","textChars":12,"textLines":1,"bbox":[96,412,280,40]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":10,"text":"• 협업 브리프 생성","textPreview":"• 협업 브리프 생성","textChars":11,"textLines":1,"bbox":[96,458,280,40]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":10,"text":"• 재무관리 1차 검토 완료","textPreview":"• 재무관리 1차 검토 완료","textChars":15,"textLines":1,"bbox":[96,504,280,40]}
+{"kind":"shape","id":"sh/ed8bat47","slide":10,"bbox":[452,256,344,326]}
+{"kind":"textbox","id":"sh/7u54zido","slide":10,"text":"Next","textPreview":"Next","textChars":4,"textLines":1,"bbox":[476,280,70,20]}
+{"kind":"textbox","id":"sh/w7mp0bi9","slide":10,"text":"아직 안 만든 것","textPreview":"아직 안 만든 것","textChars":9,"textLines":1,"bbox":[476,314,240,26]}
+{"kind":"textbox","id":"sh/psfil0rq","slide":10,"text":"• ERP/회계 시스템 연동","textPreview":"• ERP/회계 시스템 연동","textChars":15,"textLines":1,"bbox":[476,366,280,40]}
+{"kind":"textbox","id":"sh/9w3m94fu","slide":10,"text":"• 메일/알림 자동 발송","textPreview":"• 메일/알림 자동 발송","textChars":13,"textLines":1,"bbox":[476,412,280,40]}
+{"kind":"textbox","id":"sh/kb6xkf6d","slide":10,"text":"• 첨부 원문 고도화 파싱","textPreview":"• 첨부 원문 고도화 파싱","textChars":14,"textLines":1,"bbox":[476,458,280,40]}
+{"kind":"textbox","id":"sh/rqd4vmtw","slide":10,"text":"• 부서별 정책 학습 고도화","textPreview":"• 부서별 정책 학습 고도화","textChars":15,"textLines":1,"bbox":[476,504,280,40]}
+{"kind":"shape","id":"sh/25kb6xkf","slide":10,"bbox":[832,256,344,326]}
+{"kind":"textbox","id":"sh/9knih4by","slide":10,"text":"Later","textPreview":"Later","textChars":5,"textLines":1,"bbox":[856,280,70,20]}
+{"kind":"textbox","id":"sh/kzupwb2h","slide":10,"text":"다음 단계","textPreview":"다음 단계","textChars":5,"textLines":1,"bbox":[856,314,240,26]}
+{"kind":"textbox","id":"sh/re1w7mp0","slide":10,"text":"• 엣지셋 해석 규칙 보정","textPreview":"• 엣지셋 해석 규칙 보정","textChars":14,"textLines":1,"bbox":[856,366,280,40]}
+{"kind":"textbox","id":"sh/2t83itgf","slide":10,"text":"• 실제 업로드 시연 안정화","textPreview":"• 실제 업로드 시연 안정화","textChars":15,"textLines":1,"bbox":[856,412,280,40]}
+{"kind":"textbox","id":"sh/9gr2p8nq","slide":10,"text":"• 대표 데모 케이스 고정","textPreview":"• 대표 데모 케이스 고정","textChars":14,"textLines":1,"bbox":[856,458,280,40]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":10,"text":"• 실무 피드백 기반 질문 정제","textPreview":"• 실무 피드백 기반 질문 정제","textChars":17,"textLines":1,"bbox":[856,504,280,40]}
+{"kind":"shape","id":"sh/upwb2hwf","slide":10,"bbox":[72,620,1136,52]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":10,"text":"Conclusion","textPreview":"Conclusion","textChars":10,"textLines":1,"bbox":[96,636,90,16]}
+{"kind":"textbox","id":"sh/cvixczed","slide":10,"text":"AI는 비용검토를 대신하지 않지만, 재무관리 담당자의 검토 병목은 실질적으로 줄일 수 있다.","textPreview":"AI는 비용검토를 대신하지 않지만, 재무관리 담당자의 검토 병목은 실질적으로 줄일 수 있다.","textChars":51,"textLines":1,"bbox":[202,632,960,22]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":10,"text":"Roadmap / close","textPreview":"Roadmap / close","textChars":15,"textLines":1,"bbox":[72,688,420,16]}
+{"kind":"notes","id":"nt/f1fogg","slide":10,"text":""}

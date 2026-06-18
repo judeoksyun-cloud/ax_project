@@ -1,0 +1,6 @@
+출처: expense_planning_all_in_one.md, samsung_life_expense_planning_as_is.md
+핵심 근거:
+- 병목은 신청서 누락이 아니라 대량 신청건 1차 선별과 질문 정리
+- 현업은 Excel 요약본 + Word/PPT 첨부 구조
+- 재무관리 담당자 1명이 수십~수백 건 검토
+- 기존/신규, 과거 추이, 전사 기준, CPI 비교를 경험과 관행에 의존

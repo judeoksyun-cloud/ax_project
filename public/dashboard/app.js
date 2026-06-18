@@ -189,6 +189,10 @@ function captureElements() {
   elements.detailConfidenceReason = document.getElementById("detail-confidence-reason");
   elements.detailReviewStatusTitle = document.getElementById("detail-review-status-title");
   elements.detailReviewStatusText = document.getElementById("detail-review-status-text");
+  elements.detailEdgeWarningCard = document.getElementById("detail-edge-warning-card");
+  elements.detailEdgeWarningType = document.getElementById("detail-edge-warning-type");
+  elements.detailEdgeWarningMessage = document.getElementById("detail-edge-warning-message");
+  elements.detailEdgeWarningReasons = document.getElementById("detail-edge-warning-reasons");
   elements.detailReviewSections = document.getElementById("detail-review-sections");
   elements.detailRouteChip = document.getElementById("detail-route-chip");
   elements.detailSummaryText = document.getElementById("detail-summary-text");
@@ -747,6 +751,7 @@ function applyReviewResult(record, review) {
   record.reviewRoute = review.reviewRoute || record.reviewRoute;
   record.riskScore = num(review.riskScore) || record.riskScore;
   record.summaryText = review.summaryText || record.summaryText;
+  record.edgeCaseWarning = normalizeEdgeCaseWarning(review.edgeCaseWarning);
   record.decisionBasis = coerceStringList(review.decisionBasis);
   record.pqf = review.pqf || record.pqf;
   const questionGuard = screenQuestionsWithAdversarialAgent
@@ -1573,6 +1578,7 @@ function renderDetail(record) {
     elements.detailReviewStatusText.textContent = "브리프에서 AI 검토 실행을 누르면 결과가 생성됩니다.";
     elements.detailAiRunButton.disabled = true;
     elements.detailAiRunButton.textContent = "AI 검토 실행";
+    renderEdgeCaseWarning(null);
     elements.detailReviewSections.hidden = true;
     elements.detailRouteChip.textContent = "-";
     if (elements.detailConfidenceChip) elements.detailConfidenceChip.textContent = "-";
@@ -1614,6 +1620,7 @@ function renderDetail(record) {
     elements.detailReviewStatusText.textContent = record.aiReviewState === "running"
       ? "선택한 비용건에 대해 AI 검토를 실행하고 있습니다."
       : "아직 AI 검토 결과가 없습니다. 브리프 우측 상단의 버튼으로 건별 검토를 실행하세요.";
+    renderEdgeCaseWarning(null);
     elements.detailReviewSections.hidden = true;
     elements.detailRouteChip.textContent = "-";
     if (elements.detailAnalysisChip) elements.detailAnalysisChip.textContent = "-";
@@ -1641,6 +1648,7 @@ function renderDetail(record) {
       : record.agentSource === "rule_engine_fallback"
         ? "AI 1차 검토 결과를 표시하고 있습니다. 현재는 검토 규칙과 Supabase 유사사례 참고를 함께 반영한 결과입니다."
         : "선택한 비용건의 AI 검토 결과와 브리핑 내용을 확인할 수 있습니다.";
+  renderEdgeCaseWarning(record.edgeCaseWarning);
   elements.detailReviewSections.hidden = false;
   elements.detailRouteChip.textContent = record.reviewRoute;
   if (elements.detailAnalysisChip) {
@@ -1704,6 +1712,27 @@ function renderDetail(record) {
     elements.financeDecisionNote.textContent = "AI 검토 결과를 참고해 재무관리 1차 판단을 선택하세요.";
   } else {
     elements.financeDecisionNote.textContent = `현재 상태는 '${getDisplayedWorkflowStatus(record)}'입니다. AI 재실행 후 다시 1차 검토를 시작할 수 있습니다.`;
+  }
+}
+
+function renderEdgeCaseWarning(warning) {
+  const normalized = normalizeEdgeCaseWarning(warning);
+  if (!elements.detailEdgeWarningCard) return;
+
+  elements.detailEdgeWarningCard.hidden = !normalized.isEdgeCase;
+  if (!normalized.isEdgeCase) {
+    if (elements.detailEdgeWarningType) elements.detailEdgeWarningType.textContent = "-";
+    if (elements.detailEdgeWarningMessage) elements.detailEdgeWarningMessage.textContent = "-";
+    if (elements.detailEdgeWarningReasons) elements.detailEdgeWarningReasons.innerHTML = "";
+    return;
+  }
+
+  if (elements.detailEdgeWarningType) elements.detailEdgeWarningType.textContent = normalized.type;
+  if (elements.detailEdgeWarningMessage) elements.detailEdgeWarningMessage.textContent = normalized.message;
+  if (elements.detailEdgeWarningReasons) {
+    elements.detailEdgeWarningReasons.innerHTML = normalized.reasons
+      .map((reason) => `<li>${escapeHtml(reason)}</li>`)
+      .join("");
   }
 }
 
@@ -2151,6 +2180,24 @@ function coerceStringList(value) {
   if (!value) return [];
   if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
   return [String(value).trim()].filter(Boolean);
+}
+
+function normalizeEdgeCaseWarning(value) {
+  if (!value || value.isEdgeCase !== true) {
+    return {
+      isEdgeCase: false,
+      type: "",
+      message: "",
+      reasons: [],
+    };
+  }
+
+  return {
+    isEdgeCase: true,
+    type: String(value.type || "엣지케이스").trim(),
+    message: String(value.message || "AI가 일반 검토 흐름에서 놓치기 쉬운 입력 패턴을 감지했습니다.").trim(),
+    reasons: coerceStringList(value.reasons).slice(0, 3),
+  };
 }
 
 async function fetchJson(url, options) {

@@ -903,6 +903,44 @@ tbody tr.is-selected {
   margin-top: 12px;
 }
 
+.edge-warning-card {
+  border-color: #f6d58b;
+  background: #fffbeb;
+}
+
+.edge-warning-type {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.edge-warning-message {
+  margin: 10px 0 0;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.edge-warning-reasons {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.edge-warning-reasons li + li {
+  margin-top: 5px;
+}
+
 .detail-card-title {
   font-size: 14px;
   font-weight: 700;

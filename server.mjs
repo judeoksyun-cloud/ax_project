@@ -30,6 +30,8 @@ const cache = {
   records: [],
   latestRunId: null,
 };
+const reviewResultCache = new Map();
+const REVIEW_RESULT_CACHE_TTL_MS = 30 * 60 * 1000;
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -67,8 +69,17 @@ const {
 const {
   normalizeConfidenceScore,
   deriveConfidenceLevel,
-  deriveConfidenceAssessment,
 } = require("./dashboard/confidence-utils.js");
+const {
+  buildExactMatchContext,
+  finalizeAgentReview,
+} = require("./dashboard/llm-review-finalizer.js");
+const {
+  buildEdgeCaseWarning,
+  buildReviewMetrics,
+  deriveAiLevel: deriveDeterministicAiLevel,
+  deriveConfidenceAssessment: deriveDeterministicConfidenceAssessment,
+} = require("./dashboard/review-rule-utils.js");
 const QUESTION_GUARD_METAPROMPT = `
 너는 비용계획 협업 검토 시스템의 질문 품질 검수 에이전트다.
 
@@ -84,6 +95,29 @@ const QUESTION_GUARD_METAPROMPT = `
 2. 사업 필요성, KPI, 비용 산출, 단가, 반복 여부를 중복해서 묻지 않는다.
 3. 질문은 짧고 실행 가능해야 한다.
 4. 질문을 고쳤다면 어떤 이유로 고쳤는지 rewritten_questions 항목에 적는다.
+
+반드시 JSON만 반환하라.
+`;
+const REVIEW_VERIFIER_METAPROMPT = `
+너는 삼성생명 비용계획 협업 검토 시스템의 'AI 검토 검증 에이전트(Review Verifier Agent)'다.
+
+역할
+- 메인 AI 검토 에이전트가 만든 1차 판단을 다시 읽고 최종 AI 분석결과를 확정한다.
+- 이 단계의 목표는 메인 에이전트를 무력화하는 것이 아니라, 근거가 약한 판단을 다듬고 반복 실행 재현성을 높이는 것이다.
+- 최종 판단권은 여전히 사람에게 있으므로, 너는 최종 승인자가 아니라 '검증된 1차 권고'만 반환한다.
+
+검증 원칙
+1. exact_match_context.is_exact_match가 true면, 현재 요청이 동일한 학습 사례인지 먼저 확인하라.
+2. 동일한 학습 사례라면, 특별한 모순이 없는 한 historical_finance_decision을 우선 존중하라.
+3. baseline_signals는 참고용 계산값이다. 맹목적으로 따르지 말고, 메인 에이전트 판단과 함께 해석하라.
+4. request_type, 외부지출 여부, 증가율, KPI, 예산 세부내역, 참고사례를 모두 함께 본다.
+5. ai_confidence와 ai_confidence_score는 반드시 일치해야 한다.
+6. 질문은 이미 본문에 적힌 내용을 그대로 반복하지 않게 유지하라.
+
+신뢰도 정책
+- 신규업무는 기본적으로 낮음(1~3점)
+- 기존 외부지출은 기본적으로 중간(4~7점)
+- 기존 내부업무는 기본적으로 높음(8~10점)
 
 반드시 JSON만 반환하라.
 `;
@@ -225,54 +259,6 @@ function tokenize(value) {
     .filter((item) => item.length > 1);
 }
 
-function buildMetrics(base) {
-  const requestType = normalizeRequestType(base.requestType);
-  const requestedAmount = num(base.requestedAmount);
-  const forecast2025 = num(base.forecast2025 || base.planned2025);
-  const actual2024 = num(base.actual2024);
-  const historicalGrowth = actual2024 > 0 && forecast2025 > 0 ? (forecast2025 - actual2024) / actual2024 : 0;
-  const requestGrowth = forecast2025 > 0 && requestedAmount > 0 ? (requestedAmount - forecast2025) / forecast2025 : 0;
-  const requestExcess = requestGrowth - historicalGrowth;
-  const externalSpend = isExternalSpend(base.accountName, base.workName, base.workDescription);
-  const benchmarkLabel = externalSpend ? "CPI 기준" : "전사 기준";
-  const benchmarkValue = externalSpend ? CONFIG.cpiRate : CONFIG.corpExecutionRate;
-  const benchmarkExcess = requestGrowth - benchmarkValue;
-  return {
-    requestType,
-    requestedAmount,
-    forecast2025,
-    actual2024,
-    historicalGrowth,
-    requestGrowth,
-    requestExcess,
-    externalSpend,
-    benchmarkLabel,
-    benchmarkValue,
-    benchmarkExcess,
-    cpiExcess: externalSpend ? requestGrowth - CONFIG.cpiRate : null,
-  };
-}
-
-function deriveRuleAiLevel(base, metrics) {
-  if (metrics.requestType === "구분확인필요") return "근거보완필요";
-
-  if (metrics.requestType === "신규") {
-    if (base.reviewDecision === "거절" || /거절|핵심 근거 부족|비용유형 불명확/.test(base.resultReason || "")) return "반려";
-    if (isReductionDecision(base.reviewDecision) || /시범예산|보완/.test(base.resultReason || "")) return "근거보완필요";
-    if (!base.expectedEffectKpi || !base.workDescription) return "근거보완필요";
-    return "승인";
-  }
-
-  if (base.reviewDecision === "거절") return "반려";
-  if (isIncreaseDecision(base.reviewDecision)) return "증액";
-  if (isReductionDecision(base.reviewDecision)) return "감액";
-  if (metrics.externalSpend && metrics.requestGrowth - CONFIG.cpiRate >= 0.02) return "감액";
-  if (metrics.externalSpend && metrics.requestGrowth - CONFIG.cpiRate >= 0.01) return "근거보완필요";
-  if (metrics.requestExcess >= 0.03) return "감액";
-  if (metrics.requestExcess >= 0.01) return "근거보완필요";
-  return "승인";
-}
-
 function deriveRiskScore(aiLevel, metrics) {
   const baseScore = {
     승인: 26,
@@ -324,9 +310,7 @@ function derivePQFBreakdown(base, metrics, aiLevel) {
 
 function buildRuleQuestions(base, aiLevel, metrics, pqf) {
   if (aiLevel === "승인" && metrics.requestType !== "신규") {
-    return [
-      "특이사항 없음 (AI '승인' 판정 및 신뢰도 검증 완료로 별도 보완요청 불필요)",
-    ];
+    return [];
   }
 
   if (metrics.requestType === "구분확인필요") {
@@ -338,11 +322,11 @@ function buildRuleQuestions(base, aiLevel, metrics, pqf) {
   }
 
   if (metrics.requestType === "신규") {
-    if (aiLevel === "중점검토") {
+    if (aiLevel === "반려") {
       return [
-        "이 업무가 기존 유사업무로 대체될 수 없는 이유를 구체적으로 설명해 주세요.",
-        "핵심 KPI와 목표값 산출 근거를 보완해 주세요.",
-        "최소 시범범위로 축소할 경우 필요한 예산 규모를 제시해 주세요.",
+        "이 업무를 꼭 추진해야 하는 이유와 미추진 시 영향을 구체적으로 설명해 주세요.",
+        "핵심 KPI와 목표값 산출 근거를 정량 기준으로 다시 제출해 주세요.",
+        "기존 유사업무로 대체할 수 없는 이유를 명확히 적어 주세요.",
       ];
     }
     return [
@@ -352,14 +336,15 @@ function buildRuleQuestions(base, aiLevel, metrics, pqf) {
     ];
   }
 
+  if (aiLevel === "증액") {
+    return [
+      "필수 운영 범위 중 신청서에 빠진 항목과 누락 금액을 다시 정리해 주세요.",
+      "확정 단가, 필수 회차, 필수 물량 근거를 첨부해 주세요.",
+      "최소 집행금액과 신청금액 차이를 항목별로 설명해 주세요.",
+    ];
+  }
+
   if (metrics.externalSpend) {
-    if (isIncreaseDecision(base.reviewDecision)) {
-      return [
-        "필수 위탁 범위 중 신청서에 빠진 항목과 누락 금액을 다시 정리해 주세요.",
-        "단가 인상 공문, 계약 갱신 조건, 필수 회차 증가 근거를 첨부해 주세요.",
-        "최소 집행금액과 적정 신청금액의 차이를 항목별로 설명해 주세요.",
-      ];
-    }
     return [
       "외부 단가 상승이 CPI 기준을 초과하는 계약 또는 견적 근거를 제출해 주세요.",
       "전년 대비 과업 범위나 산출물 수량이 어떻게 달라졌는지 설명해 주세요.",
@@ -367,15 +352,7 @@ function buildRuleQuestions(base, aiLevel, metrics, pqf) {
     ];
   }
 
-  if (isIncreaseDecision(base.reviewDecision)) {
-    return [
-      "필수 운영 범위 중 신청서에 누락된 항목과 금액을 다시 정리해 주세요.",
-      "확정 일정, 필수 회차, 법정 의무 등 증액 판단 근거를 첨부해 주세요.",
-      "최초 신청액이 과소 편성된 이유와 재발 방지 기준을 설명해 주세요.",
-    ];
-  }
-
-  if (aiLevel === "위험" || aiLevel === "주의") {
+  if (aiLevel === "감액" || aiLevel === "근거보완필요" || aiLevel === "반려") {
     return [
       `증가분이 ${pqf.dominant}인지 설명할 수 있는 산출 근거를 제출해 주세요.`,
       "전년 실적 대비 이번 신청 수준이 필요한 이유를 업무 단위로 설명해 주세요.",
@@ -395,12 +372,15 @@ function buildRuleSummary(base, aiLevel, metrics) {
     return "기존/신규 구분값이 불명확해 검토 기준을 먼저 확정해야 합니다.";
   }
   if (metrics.requestType === "신규") {
-    return aiLevel === "중점검토"
-      ? "사업 필요성과 핵심 근거가 부족해 우선 보완이 필요합니다."
-      : "과거 추이보다 사업 필요성, KPI, 반복비용 가능성을 먼저 봐야 합니다.";
+    return aiLevel === "반려"
+      ? "신규업무의 핵심 목적 또는 KPI 근거가 약해 바로 추진 판단이 어렵습니다."
+      : "신규업무는 과거 추이보다 사업 필요성, KPI, 반복비용 가능성을 먼저 봐야 합니다.";
   }
-  if (isIncreaseDecision(base.reviewDecision)) {
-    return "현업 신청액이 필수 운영 범위를 충분히 반영하지 못해 증액 검토 이력이 있습니다.";
+  if (aiLevel === "증액") {
+    return "현업 신청액이 필수 운영 범위를 충분히 반영하지 못한 과소 편성 정황이 있습니다.";
+  }
+  if (aiLevel === "반려") {
+    return "핵심 입력값 또는 근거 텍스트가 부족해 바로 검토를 이어가기 어렵습니다.";
   }
   if (metrics.externalSpend && metrics.cpiExcess != null && metrics.cpiExcess > 0) {
     return `외부지출 증가율이 CPI 대비 ${formatPct(metrics.cpiExcess)} 초과했습니다.`;
@@ -414,13 +394,18 @@ function buildRuleDecisionBasis(base, aiLevel, metrics, references) {
     basis.push("신규업무 값이 비어 있거나 비정상이라 기존/신규 구분 확인이 선행되어야 합니다.");
   } else if (metrics.requestType === "신규") {
     basis.push("신규업무는 과거 비용추이보다 사업 필요성, KPI, 반복비용 가능성을 우선 검토합니다.");
-  } else if (isIncreaseDecision(base.reviewDecision)) {
-    basis.push("재무관리 검토 이력상 필수 범위 또는 확정 단가가 누락되어 심의금액이 신청금액보다 높았습니다.");
+  } else if (aiLevel === "증액") {
+    basis.push("필수 운영 범위 또는 확정 단가/물량이 신청금액에 충분히 반영되지 않은 과소 편성 정황을 확인했습니다.");
     basis.push(`익년도 신청 증가율 ${formatPct(metrics.requestGrowth)}, 가용 과거 증가율 ${formatPct(metrics.historicalGrowth)}를 참고하되 이번 건은 과소 편성 여부를 함께 확인했습니다.`);
   } else {
     basis.push(
       `익년도 신청 증가율 ${formatPct(metrics.requestGrowth)}, 가용 과거 증가율 ${formatPct(metrics.historicalGrowth)}, ${metrics.benchmarkLabel} ${formatPct(metrics.benchmarkValue)}를 비교했습니다.`,
     );
+  }
+  if (metrics.evidence?.genericOnly) {
+    basis.push("업무 설명, 편성 세부내역, KPI가 정형 문구 수준이라 근거력이 낮습니다.");
+  } else if (metrics.evidence?.substantiveCount === 1) {
+    basis.push("설명과 KPI 중 실질 근거가 부족해 현업 보완이 필요합니다.");
   }
   if (metrics.externalSpend) {
     basis.push(`외부지출 성격으로 보이며 CPI 기준 ${formatPct(CONFIG.cpiRate)}를 함께 확인했습니다.`);
@@ -433,7 +418,7 @@ function buildRuleDecisionBasis(base, aiLevel, metrics, references) {
       .join(", ");
     basis.push(`유사 참조 ${references.length}건을 비교했으며 최근 검토결과는 ${decisions || "없음"} 입니다.`);
   }
-  if (aiLevel === "보완필요" || aiLevel === "중점검토") {
+  if (aiLevel === "근거보완필요" || aiLevel === "반려") {
     basis.push("최종 판단 전 현업 보완자료와 첨부 원문 확인이 필요합니다.");
   }
   return basis.slice(0, 4);
@@ -441,38 +426,36 @@ function buildRuleDecisionBasis(base, aiLevel, metrics, references) {
 
 function buildRuleMemos(base, aiLevel, metrics, references) {
   const notes = [];
-  if (base.resultReason) {
-    base.resultReason
-      .split("/")
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .forEach((item) => notes.push(item));
-  }
   notes.push(`익년도 신청 증가율 ${formatPct(metrics.requestGrowth)} / 가용 과거 증가율 ${formatPct(metrics.historicalGrowth)}`);
   if (metrics.requestType === "기존") {
     notes.push(`신청 초과폭 ${formatPct(metrics.requestExcess)} / ${metrics.benchmarkLabel} ${formatPct(metrics.benchmarkValue)}`);
   }
-  if (isIncreaseDecision(base.reviewDecision)) {
-    notes.push("신청액 과소 편성 이력으로 필수 범위 재확인 필요");
+  if (aiLevel === "증액") {
+    notes.push("신청액 과소 편성 정황으로 필수 범위 재확인 필요");
   }
   if (references[0]) {
     notes.push(`유사사례 ${references[0].testId} / ${references[0].reviewDecision || "판단이력 없음"}`);
   }
-  if (aiLevel === "보완필요" || aiLevel === "중점검토" || aiLevel === "구분확인필요") {
+  if (metrics.evidence?.genericOnly) {
+    notes.push("정형 문구 위주라 핵심 근거 보완 필요");
+  }
+  if (aiLevel === "근거보완필요" || aiLevel === "반려" || aiLevel === "구분확인필요") {
     notes.push("최종 판단 전 현업 보완자료 확인 필요");
   }
   return notes.slice(0, 4);
 }
 
-function deriveRuleAiConfidence(base, metrics, references) {
-  const assessment = deriveConfidenceAssessment({
+function deriveRuleAiConfidence(base, metrics, references, exactMatch = null) {
+  const assessment = deriveDeterministicConfidenceAssessment({
     requestType: metrics.requestType,
     externalSpend: metrics.externalSpend,
     requestExcess: metrics.requestExcess,
     cpiExcess: metrics.cpiExcess,
     workDescription: base.workDescription,
     expectedEffectKpi: base.expectedEffectKpi,
+    budgetDetail: base.budgetDetail,
     referenceCount: references.length,
+    hasExactMatch: Boolean(exactMatch),
   });
 
   return {
@@ -482,11 +465,16 @@ function deriveRuleAiConfidence(base, metrics, references) {
   };
 }
 
-function buildRuleReview(base, references) {
-  const metrics = buildMetrics(base);
-  const aiLevel = deriveRuleAiLevel(base, metrics);
-  const aiConfidenceObj = deriveRuleAiConfidence(base, metrics, references);
+function buildRuleReview(base, references, exactMatch = null) {
+  const metrics = buildReviewMetrics(base, CONFIG);
+  const aiLevel = deriveDeterministicAiLevel(base, metrics);
+  const aiConfidenceObj = deriveRuleAiConfidence(base, metrics, references, exactMatch);
   const pqf = derivePQFBreakdown(base, metrics, aiLevel);
+  const edgeCaseWarning = buildEdgeCaseWarning(base, aiLevel, metrics, {
+    aiConfidence: aiConfidenceObj.level,
+    aiConfidenceScore: aiConfidenceObj.score,
+    questions: buildRuleQuestions(base, aiLevel, metrics, pqf),
+  });
   const reviewRoute = metrics.requestType === "기존"
     ? "기존업무 추세 검토 루트"
     : metrics.requestType === "신규"
@@ -508,13 +496,15 @@ function buildRuleReview(base, references) {
       benchmarkLabel: metrics.benchmarkLabel,
       benchmarkValue: metrics.benchmarkValue,
     },
-    questions: buildRuleQuestions(base, aiLevel, metrics, pqf),
-    memoNotes: buildRuleMemos(base, aiLevel, metrics, references),
-    pqf,
-    referenceCases: references,
-    agentSource: "rule_engine",
-    humanDecisionBoundary: "최종 판단은 사람 수행",
-  };
+      edgeCaseWarning,
+      questions: buildRuleQuestions(base, aiLevel, metrics, pqf),
+      memoNotes: buildRuleMemos(base, aiLevel, metrics, references),
+      pqf,
+      referenceCases: references,
+      exactMatchUsed: Boolean(exactMatch),
+      agentSource: "rule_baseline",
+      humanDecisionBoundary: "최종 판단은 사람 수행",
+    };
 }
 
 function normalizeRequestPayload(payload = {}) {
@@ -588,6 +578,59 @@ function findReferenceCases(input, records) {
     }));
 }
 
+function findExactCaseMatch(input, records) {
+  const exactByTestId = records.find((item) => item.testId && item.testId === input.testId);
+  if (exactByTestId) return exactByTestId;
+
+  return records.find((item) => (
+    item.requestType === input.requestType &&
+    item.accountName === input.accountName &&
+    item.workName === input.workName &&
+    num(item.requestedAmount) === num(input.requestedAmount) &&
+    num(item.actual2024) === num(input.actual2024) &&
+    num(item.forecast2025) === num(input.forecast2025)
+  )) || null;
+}
+
+function buildReviewCacheKey(base) {
+  return JSON.stringify({
+    testId: base.testId || "",
+    requestType: base.requestType || "",
+    accountName: base.accountName || "",
+    workName: base.workName || "",
+    workDescription: base.workDescription || "",
+    requestedAmount: num(base.requestedAmount),
+    actual2024: num(base.actual2024),
+    forecast2025: num(base.forecast2025),
+    budgetDetail: base.budgetDetail || "",
+    expectedEffectKpi: base.expectedEffectKpi || "",
+    pPrice: num(base.pPrice),
+    qQuantity: num(base.qQuantity),
+    fFrequency: num(base.fFrequency),
+  });
+}
+
+function clonePlain(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function getCachedReview(cacheKey) {
+  const cached = reviewResultCache.get(cacheKey);
+  if (!cached) return null;
+  if ((Date.now() - cached.savedAt) > REVIEW_RESULT_CACHE_TTL_MS) {
+    reviewResultCache.delete(cacheKey);
+    return null;
+  }
+  return clonePlain(cached.value);
+}
+
+function setCachedReview(cacheKey, review) {
+  reviewResultCache.set(cacheKey, {
+    savedAt: Date.now(),
+    value: clonePlain(review),
+  });
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -641,7 +684,7 @@ async function loadDatasetCache(force = false) {
       limit: 1,
     });
     const latestRunId = runs[0]?.id || null;
-    const [requests, reviews, agentResults] = await Promise.all([
+    const [requests, reviews, agentResults, workflowEvents] = await Promise.all([
       fetchSupabase("budget_requests", { select: "*", order: "created_at.asc" }),
       fetchSupabase("finance_reviews", { select: "*", order: "created_at.asc" }),
       latestRunId
@@ -651,14 +694,27 @@ async function loadDatasetCache(force = false) {
             filters: [`agent_run_id=eq.${latestRunId}`],
           })
         : Promise.resolve([]),
+      fetchSupabase("workflow_events", {
+        select: "*",
+        order: "created_at.desc",
+        filters: ["event_type=eq.finance_first_review_completed"],
+      }),
     ]);
 
     const reviewMap = new Map(reviews.map((item) => [item.budget_request_id, item]));
     const resultMap = new Map(agentResults.map((item) => [item.budget_request_id, item]));
+    const workflowMap = new Map();
+    for (const event of workflowEvents) {
+      if (!workflowMap.has(event.budget_request_id)) {
+        workflowMap.set(event.budget_request_id, event);
+      }
+    }
 
     cache.records = requests.map((request) => {
       const financeReview = reviewMap.get(request.id) || {};
       const agentResult = resultMap.get(request.id) || {};
+      const workflowEvent = workflowMap.get(request.id) || {};
+      const workflowPayload = workflowEvent.payload || {};
       return {
         testId: request.test_id,
         requestType: request.request_type,
@@ -677,7 +733,9 @@ async function loadDatasetCache(force = false) {
         reviewDecision: financeReview.review_decision || "",
         reviewComment: financeReview.review_comment || "",
         aiLevel: agentResult.ai_review_level || "",
+        aiConfidence: agentResult.ai_confidence || "",
         reviewRoute: agentResult.review_route || "",
+        financeDecision: workflowPayload.decision || "",
         externalSpend: isExternalSpend(request.account_name, request.work_name, request.work_description),
       };
     });
@@ -715,58 +773,48 @@ function extractJsonObject(text) {
   return JSON.parse(trimmed.slice(first, last + 1));
 }
 
-function sanitizeLlmReview(parsed, base, ruleReview) {
-  const aiLevel = [
-    "승인",
-    "감액",
-    "증액",
-    "반려",
-    "근거보완필요",
-  ].includes(parsed.ai_level)
-    ? parsed.ai_level
-    : ruleReview.aiLevel;
-
-  const aiConfidenceScore = normalizeConfidenceScore(parsed.ai_confidence_score, ruleReview.aiConfidenceScore);
-  const aiConfidence = deriveConfidenceLevel(aiConfidenceScore);
-
-  const aiConfidenceReason = String(parsed.ai_confidence_reason || ruleReview.aiConfidenceReason).trim();
-
-  const reviewRoute = [
-    "기존업무 추세 검토 루트",
-    "신규업무 검토 루트",
-    "구분확인필요",
-  ].includes(parsed.review_route)
-    ? parsed.review_route
-    : ruleReview.reviewRoute;
-
+function sanitizeStructuredReview(parsed, fallbackReview, agentSource) {
+  const aiConfidenceScore = normalizeConfidenceScore(
+    parsed.ai_confidence_score,
+    fallbackReview.aiConfidenceScore || 6,
+  );
   const merged = {
-    aiLevel,
-    aiConfidence,
+    aiLevel: ["승인", "감액", "증액", "반려", "근거보완필요"].includes(parsed.ai_level)
+      ? parsed.ai_level
+      : fallbackReview.aiLevel,
+    aiConfidence: deriveConfidenceLevel(aiConfidenceScore),
     aiConfidenceScore,
-    aiConfidenceReason,
-    reviewRoute,
-    riskScore: Number.isFinite(Number(parsed.risk_score)) ? Math.max(0, Math.min(99, Math.round(Number(parsed.risk_score)))) : ruleReview.riskScore,
-    summaryText: String(parsed.summary_text || ruleReview.summaryText).trim(),
-    decisionBasis: mergeStringList(parsed.decision_basis, ruleReview.decisionBasis),
-    growthBasis: ruleReview.growthBasis,
-    questions: mergeStringList(parsed.questions, ruleReview.questions).slice(0, 3),
-    memoNotes: mergeStringList(parsed.memo_notes, ruleReview.memoNotes).slice(0, 4),
-    pqf: ruleReview.pqf,
-    referenceCases: ruleReview.referenceCases,
-    agentSource: "bizrouter",
+    aiConfidenceReason: String(parsed.ai_confidence_reason || fallbackReview.aiConfidenceReason || "").trim(),
+    reviewRoute: ["기존업무 추세 검토 루트", "신규업무 검토 루트", "구분확인필요"].includes(parsed.review_route)
+      ? parsed.review_route
+      : fallbackReview.reviewRoute,
+    riskScore: Number.isFinite(Number(parsed.risk_score))
+      ? Number(parsed.risk_score)
+      : fallbackReview.riskScore,
+    summaryText: String(parsed.summary_text || fallbackReview.summaryText || "").trim(),
+    decisionBasis: mergeStringList(parsed.decision_basis, fallbackReview.decisionBasis),
+    growthBasis: fallbackReview.growthBasis,
+    edgeCaseWarning: fallbackReview.edgeCaseWarning,
+    questions: mergeStringList(parsed.questions, fallbackReview.questions).slice(0, 3),
+    memoNotes: mergeStringList(parsed.memo_notes, fallbackReview.memoNotes).slice(0, 4),
+    pqf: fallbackReview.pqf,
+    referenceCases: fallbackReview.referenceCases,
+    exactMatchUsed: fallbackReview.exactMatchUsed,
+    agentSource,
     humanDecisionBoundary: "최종 판단은 사람 수행",
   };
 
   if (!merged.summaryText) {
-    merged.summaryText = ruleReview.summaryText;
+    merged.summaryText = fallbackReview.summaryText;
   }
+
   return merged;
 }
 
 async function callBizRouterJson(systemPrompt, userPayload) {
   const payload = {
     model: CONFIG.bizrouterModel,
-    temperature: 0.1,
+    temperature: 0,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: systemPrompt },
@@ -836,14 +884,16 @@ function sanitizeQuestionGuard(parsed, base, review, fallback) {
   };
 }
 
-async function callBizRouter(base, references, ruleReview) {
+async function callMainReviewAgent(base, references, ruleReview, exactMatch = null) {
   if (!CONFIG.bizrouterApiKey) {
     return {
       ...ruleReview,
-      agentSource: "rule_engine",
-      memoNotes: [...ruleReview.memoNotes, "BizRouter 키가 없어 규칙 기반 결과만 표시합니다."].slice(0, 4),
+      agentSource: "rule_engine_fallback",
+      memoNotes: [...ruleReview.memoNotes, "BizRouter 키가 없어 기준 신호 기반 결과만 표시합니다."].slice(0, 4),
     };
   }
+
+  const exactMatchContext = buildExactMatchContext(exactMatch);
   const parsed = await callBizRouterJson(
     `${REVIEW_METAPROMPT}\n\nOutput JSON Schema:\n${JSON.stringify(REVIEW_SCHEMA)}`,
     {
@@ -875,6 +925,13 @@ async function callBizRouter(base, references, ruleReview) {
         memo_notes: ruleReview.memoNotes,
         pqf: ruleReview.pqf,
       },
+      exact_match_context: {
+        is_exact_match: exactMatchContext.isExactMatch,
+        summary: exactMatchContext.summary,
+        historical_test_id: exactMatch?.testId || "",
+        historical_finance_decision: exactMatch?.financeDecision || "",
+        historical_review_comment: exactMatch?.reviewComment || "",
+      },
       reference_cases: references,
       guardrail: {
         human_decision_boundary: "최종 판단은 사람 수행",
@@ -883,7 +940,75 @@ async function callBizRouter(base, references, ruleReview) {
     },
   );
 
-  return sanitizeLlmReview(parsed, base, ruleReview);
+  return sanitizeStructuredReview(parsed, ruleReview, "llm_main");
+}
+
+async function callReviewVerifierAgent(base, references, baselineReview, mainReview, exactMatch = null) {
+  if (!CONFIG.bizrouterApiKey) {
+    return {
+      ...mainReview,
+      agentSource: "llm_main_unverified",
+    };
+  }
+
+  const exactMatchContext = buildExactMatchContext(exactMatch);
+  const parsed = await callBizRouterJson(
+    `${REVIEW_VERIFIER_METAPROMPT}\n\nOutput JSON Schema:\n${JSON.stringify(REVIEW_SCHEMA)}`,
+    {
+      request: {
+        test_id: base.testId,
+        request_type: base.requestType,
+        department_name: base.departmentName,
+        owner_name: base.ownerName,
+        work_name: base.workName,
+        work_description: base.workDescription,
+        account_name: base.accountName,
+        requested_amount: base.requestedAmount,
+        actual_2024: base.actual2024,
+        forecast_2025: base.forecast2025,
+        expected_effect_kpi: base.expectedEffectKpi,
+        budget_detail: base.budgetDetail,
+      },
+      calculated_metrics: baselineReview.growthBasis,
+      baseline_signals: {
+        suggested_ai_level: baselineReview.aiLevel,
+        suggested_ai_confidence: baselineReview.aiConfidence,
+        suggested_ai_confidence_score: baselineReview.aiConfidenceScore,
+        suggested_review_route: baselineReview.reviewRoute,
+        suggested_risk_score: baselineReview.riskScore,
+      },
+      main_review: {
+        ai_level: mainReview.aiLevel,
+        ai_confidence: mainReview.aiConfidence,
+        ai_confidence_score: mainReview.aiConfidenceScore,
+        ai_confidence_reason: mainReview.aiConfidenceReason,
+        review_route: mainReview.reviewRoute,
+        risk_score: mainReview.riskScore,
+        summary_text: mainReview.summaryText,
+        decision_basis: mainReview.decisionBasis,
+        questions: mainReview.questions,
+        memo_notes: mainReview.memoNotes,
+      },
+      exact_match_context: {
+        is_exact_match: exactMatchContext.isExactMatch,
+        summary: exactMatchContext.summary,
+        historical_test_id: exactMatch?.testId || "",
+        historical_finance_decision: exactMatch?.financeDecision || "",
+        historical_review_comment: exactMatch?.reviewComment || "",
+      },
+      reference_cases: references,
+      verifier_policy: {
+        confidence_band_policy: {
+          new_request: "낮음 (1~3)",
+          existing_external_spend: "중간 (4~7)",
+          existing_internal_spend: "높음 (8~10)",
+        },
+        preserve_repeatability: true,
+      },
+    },
+  );
+
+  return sanitizeStructuredReview(parsed, mainReview, "llm_verifier");
 }
 
 async function callQuestionGuardAgent(base, review, fallbackReview) {
@@ -963,14 +1088,31 @@ async function callQuestionGuardAgent(base, review, fallbackReview) {
 
 async function runReviewAgent(requestPayload) {
   const base = normalizeRequestPayload(requestPayload);
+  const reviewCacheKey = buildReviewCacheKey(base);
+  const cachedReview = getCachedReview(reviewCacheKey);
+  if (cachedReview) {
+    return cachedReview;
+  }
+
   const dataset = await loadDatasetCache();
+  const exactMatch = findExactCaseMatch(base, dataset);
   const references = findReferenceCases(base, dataset);
-  const ruleReview = buildRuleReview(base, references);
+  const baselineReview = buildRuleReview(base, references, exactMatch);
 
   try {
-    const review = await callBizRouter(base, references, ruleReview);
-    const questionGuard = await callQuestionGuardAgent(base, review, ruleReview);
-    return {
+    const mainReview = await callMainReviewAgent(base, references, baselineReview, exactMatch);
+    const verifierReview = await callReviewVerifierAgent(base, references, baselineReview, mainReview, exactMatch);
+    const review = finalizeAgentReview({
+      baselineReview,
+      mainReview,
+      verifierReview,
+      requestContext: {
+        requestType: base.requestType,
+        externalSpend: isExternalSpend(base.accountName, base.workName, base.workDescription),
+      },
+    });
+    const questionGuard = await callQuestionGuardAgent(base, review, baselineReview);
+    const finalReview = {
       ...review,
       questions: questionGuard.questions || review.questions,
       questionGuardStatus: questionGuard.guardStatus,
@@ -979,15 +1121,17 @@ async function runReviewAgent(requestPayload) {
       questionGuardRewrittenQuestions: questionGuard.rewrittenQuestions,
       questionGuardAgentSource: questionGuard.agentSource,
     };
+    setCachedReview(reviewCacheKey, finalReview);
+    return finalReview;
   } catch (error) {
     console.error("[bizrouter] fallback", error.message);
     const fallbackReview = {
-      ...ruleReview,
+      ...baselineReview,
       agentSource: "rule_engine_fallback",
-      memoNotes: ruleReview.memoNotes.slice(0, 4),
+      memoNotes: baselineReview.memoNotes.slice(0, 4),
     };
-    const questionGuard = await callQuestionGuardAgent(base, fallbackReview, ruleReview);
-    return {
+    const questionGuard = await callQuestionGuardAgent(base, fallbackReview, baselineReview);
+    const finalReview = {
       ...fallbackReview,
       questions: questionGuard.questions || fallbackReview.questions,
       questionGuardStatus: questionGuard.guardStatus,
@@ -996,6 +1140,8 @@ async function runReviewAgent(requestPayload) {
       questionGuardRewrittenQuestions: questionGuard.rewrittenQuestions,
       questionGuardAgentSource: questionGuard.agentSource,
     };
+    setCachedReview(reviewCacheKey, finalReview);
+    return finalReview;
   }
 }
 

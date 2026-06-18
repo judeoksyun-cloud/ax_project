@@ -51,6 +51,17 @@
     return Boolean(String(value || "").trim());
   }
 
+  function isGenericPlaceholderText(value) {
+    const text = String(value || "").trim();
+    if (!text) return true;
+    return [
+      /기준 예산 요청/,
+      /세부 항목 반영/,
+      /운영 안정성 및 처리 품질 개선/,
+      /관련 KPI 달성 지원/,
+    ].some((pattern) => pattern.test(text));
+  }
+
   function deriveConfidenceAssessment(input = {}) {
     const {
       requestType = "",
@@ -59,20 +70,35 @@
       cpiExcess = null,
       workDescription = "",
       expectedEffectKpi = "",
+      budgetDetail = "",
       referenceCount = 0,
+      hasExactMatch = false,
     } = input;
 
-    let score = 0;
+    let min = 1;
+    let max = 3;
+    let score = 2;
     const reasons = [];
 
-    if (requestType === "기존") {
-      score = 7;
-      reasons.push("기존업무라 과거 실적과 직접 비교할 수 있습니다.");
+    if (requestType === "기존" && !externalSpend) {
+      min = 8;
+      max = 10;
+      score = 9;
+      reasons.push("기존 내부업무라 과거 실적과 직접 비교할 수 있습니다.");
+    } else if (requestType === "기존" && externalSpend) {
+      min = 4;
+      max = 7;
+      score = 6;
+      reasons.push("기존 외부지출이라 기준 비교는 가능하지만 계약·견적 확인이 필요합니다.");
     } else if (requestType === "신규") {
-      score = 4;
-      reasons.push("신규업무라 정책 판단과 원문 확인 비중이 큽니다.");
+      min = 1;
+      max = 3;
+      score = 2;
+      reasons.push("신규업무라 원문 확인 비중이 큽니다.");
     } else {
-      score = 3;
+      min = 1;
+      max = 3;
+      score = 1;
       reasons.push("기존/신규 구분이 불명확해 사람이 먼저 기준을 잡아야 합니다.");
     }
 
@@ -80,52 +106,45 @@
       ? Number(cpiExcess)
       : Number(requestExcess || 0);
 
-    if (requestType === "기존") {
-      if (comparisonGap <= 0.005) {
-        score += 2;
-        reasons.push("증가율이 비교 기준에 대체로 부합합니다.");
-      } else if (comparisonGap <= 0.015) {
-        score += 1;
-        reasons.push("증가율이 기준과 근접해 계산 신뢰도가 유지됩니다.");
-      } else if (comparisonGap >= 0.05) {
-        score -= 2;
-        reasons.push("증가율 초과폭이 커 담당자 교차 검토가 필요합니다.");
-      } else if (comparisonGap >= 0.025) {
-        score -= 1;
-        reasons.push("기준 초과 구간이 있어 수치 해석에 주의가 필요합니다.");
-      }
-    }
-
-    if (externalSpend) {
-      score -= 1;
-      reasons.push("외부지출은 계약서·견적서 확인이 필요합니다.");
-    }
-
-    if (hasText(workDescription)) {
+    if (hasText(workDescription) && !isGenericPlaceholderText(workDescription)) {
       score += 1;
     } else {
-      score -= 1;
-      reasons.push("업무 설명이 부족해 문맥 판단 여지가 큽니다.");
+      reasons.push("업무 설명이 일반적이어서 사람 확인이 더 필요합니다.");
+    }
+
+    if (hasText(budgetDetail) && !isGenericPlaceholderText(budgetDetail)) {
+      score += 1;
+    } else {
+      reasons.push("편성 세부내역이 일반적이어서 수치 해석 보강이 필요합니다.");
     }
 
     if (requestType === "신규") {
-      if (hasText(expectedEffectKpi)) {
+      if (hasText(expectedEffectKpi) && !isGenericPlaceholderText(expectedEffectKpi)) {
         score += 1;
       } else {
-        score -= 1;
-        reasons.push("신규업무 KPI 근거가 부족합니다.");
+        reasons.push("신규업무 KPI 근거가 충분하지 않습니다.");
       }
+    }
+
+    if (comparisonGap >= 0.03) {
+      score -= 1;
+      reasons.push("비교 기준과의 차이가 커 담당자 교차 검토가 필요합니다.");
+    } else if (comparisonGap <= 0.005 && requestType === "기존") {
+      score += 1;
+      reasons.push("증가율이 비교 기준과 대체로 부합합니다.");
     }
 
     if (referenceCount >= 3) {
       score += 1;
       reasons.push("유사사례 비교가 가능해 판단 근거를 보강할 수 있습니다.");
-    } else if (referenceCount === 0) {
-      score -= 1;
-      reasons.push("유사사례가 부족해 담당자 경험 의존도가 커집니다.");
     }
 
-    const normalizedScore = clampScore(score);
+    if (hasExactMatch) {
+      score += 1;
+      reasons.push("동일 또는 매우 유사한 학습 사례가 있어 재현성이 높습니다.");
+    }
+
+    const normalizedScore = Math.max(min, Math.min(max, clampScore(score)));
     return {
       score: normalizedScore,
       level: deriveConfidenceLevel(normalizedScore),

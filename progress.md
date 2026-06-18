@@ -27,14 +27,13 @@
 
 ## 3. 현재 진행 중인 스텝
 
-**현재 스텝:** Vercel 프로덕션 배포 반영 및 발표용 외부 접속 경로 확인
+**현재 스텝:** 최종 발표자료/PDF 산출 및 문서 동기화 점검
 
 ### 지금 하고 있는 일
 
-1. 배포용 API 엔드포인트(`/api/config`, `/api/review`)를 Vercel 서버리스 함수로 분리
-2. 정적 대시보드와 API가 함께 동작하도록 `vercel.json` 라우팅 추가
-3. 비밀값과 로컬 데이터가 배포 번들에 포함되지 않도록 `.vercelignore` 정리
-4. Production 배포 후 외부 URL 응답 상태 확인
+1. 최신 시스템 구조가 `AGENTS.md`, `README.md`, `docs/*.md`, `tests/test_cases.md`에 반영되어 있는지 확인
+2. 발표용 PPT/PDF 산출물이 최신 흐름(`업무 소개`, `To-Be HITL`, `멀티에이전트`, `검증 결과`)을 담고 있는지 확인
+3. 남은 작업을 발표 리허설과 선택적 후속 보정 중심으로 재정리
 
 ## 4. 이번 MVP에서 반드시 보여야 하는 것
 
@@ -50,12 +49,11 @@
 
 ## 5. 남은 핵심 작업
 
-1. 실제 시연용 업로드 파일로 다중 입력 → 건별 검토 → 재무관리 1차 검토 완료까지 순서 검증
-2. `질의 발송`, `수정 요청`, `담당자 확정` 후속 액션의 MVP 처리 범위 정리
-3. BizRouter 실키 또는 fallback 기준 발표 멘트 정리
-4. 원본 Excel 닫힘 확인 후 `budget_requests_stress_test_v2.updated.xlsx`를 원본명으로 최종 교체
-5. 골든셋 대체용 `검증 기준셋` 설계 문서를 바탕으로 실제 기준셋 후보 30~40건 추출
-6. `tests/test_cases.md` 기준으로 `/api/review` 보정 포인트 수정
+1. 발표자료 `yellow_editorial_v5.pdf` 기준으로 최종 발표 리허설 진행
+2. 정상/금액이슈/범위위반 대표 데모 케이스를 발표 순서에 맞게 확정
+3. 운영 또는 로컬 대시보드에서 `파일 업로드 → AI 분석 → 브리프 확인 → 재무관리 1차 판단` 시연 경로 최종 확인
+4. 후속 보정 과제로 `승인 + 높은 신뢰도` 케이스의 API 응답 질문 후보 제거를 더 강하게 적용
+5. Vercel 재배포는 사용자가 요청할 때만 수행
 
 ## 6. 작업 기록
 
@@ -143,11 +141,29 @@
 | 2026-06-18 | Vercel 배포 장애 복구 | 초기 배포에서 `/dashboard/`가 `FUNCTION_INVOCATION_FAILED`로 죽는 원인을 `server.mjs` 루트 엔트리포인트 오인식 + 정적 대시보드 미노출로 확인. `server.mjs`에 기본 핸들러를 추가하고 `public/dashboard` 정적 자산 노출 및 배포 origin 기준 `/api/config` 반환으로 수정 후 [https://axproject-delta.vercel.app/dashboard/](https://axproject-delta.vercel.app/dashboard/) 와 `/api/config` 200 응답을 재확인 |
 | 2026-06-18 | 문서 목표 재정렬 | `AGENTS.md`, `docs/*.md`, `progress.md`를 시연 중심 표현에서 `재무관리 담당자의 검토 효율화`, `질문 품질 개선`, `재무관리 1차 판단 보조`, `멀티에이전트`, `배포 구조` 중심으로 다시 정리 |
 | 2026-06-18 | README 작성 | [README.md](C:\Users\user\Desktop\ax_project\README.md)에 Vercel 배포 URL, 제품 소개, 구현 기능, 에이전트 구조, 로컬 실행 방법, 사람 판단 경계를 정리 |
+| 2026-06-18 | AI 검토 재현성 안정화 | `server.mjs`, `dashboard/confidence-utils.js`, `dashboard/review-rule-utils.js`를 기준으로 `AI 분석결과/AI 신뢰도/검토 루트`를 규칙 기반으로 고정하고, 동일 입력 반복 실행 시 캐시 결과를 재사용하도록 보강 |
+| 2026-06-18 | 라이브 검증 재실행 | 최신 로컬 서버 기준 `실시간 재검증 15건 15/15`, `신뢰도 정책 15/15`, `승인건 질문 누수 0건`, 대표 케이스 반복 호출 `stable=true` 확인 |
+| 2026-06-18 | 문서/검증 보고서 동기화 | `AGENTS.md`, `docs/*.md`, `README.md`, `tests/test_cases.md`, `progress.md`에 재현성 고정 정책과 최신 검증 결과 반영 |
+| 2026-06-18 | 메인 LLM 검토 에이전트 복원 | `server.mjs`, `skills/expense-trend-leveling/prompt.md`, `dashboard/llm-review-finalizer.js`를 기준으로 메인 LLM이 최종 `AI 분석결과`를 직접 판단하고 verifier 에이전트가 이를 재검증하도록 구조 변경 |
+| 2026-06-18 | 에이전트형 검증 재정렬 | 메인 LLM + verifier 구조에서도 `실시간 재검증 15/15`, `신뢰도 정책 15/15`, `질문 누수 0건`, 반복 실행 `stable=true`를 다시 확보 |
+| 2026-06-18 | 엣지케이스 입력 엑셀 생성 | `data/sample_input.xlsx`의 `budget_requests_v2` 컬럼 27개를 그대로 사용해 5건 엣지케이스 입력 파일 `outputs/expense-edge-cases-20260618/expense_edge_cases_sample_input_format.xlsx` 생성 |
+| 2026-06-18 | AS-IS 발표 장표 2장 제작 | `expense_planning_all_in_one.md` 기준으로 발표용 `AS-IS 업무흐름도`와 `AS-IS 고통포인트` 2장 슬라이드를 제작하고, PPTX 및 미리보기 PNG를 `outputs/as-is-slides-20260618/`에 생성 |
+| 2026-06-18 | 15분 발표용 PPT 덱 제작 | `expense_planning_all_in_one.md`, `README.md`, `docs/architecture.md`, `tests/test_cases.md`를 바탕으로 10장 분량의 발표용 PPT `outputs/demo-presentation-20260618/expense_planning_demo_15min.pptx` 생성 및 렌더 확인 완료 |
+| 2026-06-18 | 발표자료 컨설팅 스타일 리디자인 | 기존 발표용 PPT를 더 날카로운 위계, 낮은 색수, 구조 중심 레이아웃으로 전면 리디자인한 `expense_planning_demo_15min_consulting_style.pptx` 생성 및 주요 슬라이드 렌더 재검수 완료 |
+| 2026-06-18 | 참고 PPT 디자인 반영본 제작 | `참고PPT디자인.pdf`를 렌더링해 큰 한글 제목, 파란 계열 포인트, 번호 원형 배지, 라운드 카드/프로세스형 레이아웃을 분석하고, 동일 톤의 `expense_planning_demo_15min_reference_style.pptx`를 생성. 주요 슬라이드 렌더 기준 텍스트 넘침을 보정 |
+| 2026-06-18 | 발표자료 6번 멀티에이전트 장표 상세화 | `expense_planning_demo_15min_reference_style_v2.pptx`에서 6번 장표를 공통 입력, 에이전트별 역할, 입력값/출력값, 최종 산출물이 보이는 상세 흐름형 장표로 개편하고 렌더 기준 텍스트 겹침을 보정 |
+| 2026-06-18 | 엣지케이스 경고 메시지 구현 | AI 검토 결과에 `edgeCaseWarning`을 추가해 업무유형 누락, 신규 KPI 누락, 외부지출 과대증가, 정상건 과잉탐지 주의 사유를 브리프 상단 경고 카드로 표시하도록 서버/대시보드 연결 |
+| 2026-06-18 | 검증평가 재실행 및 보고서 재작성 | 최신 로컬 서버 기준으로 `tests/run_validation.mjs`를 다시 실행하고, 엣지케이스 입력 wrapper 버그와 경고 필드 출력을 보정. `tests/test_cases.md`를 대표 15건 실시간 재검증 100%, 신뢰도 정책 100%, 엣지셋 판정/경고 5/5 기준으로 재작성 |
+| 2026-06-18 | 엣지케이스 경고 운영 배포 | `dashboard/` 최신 런타임 자산을 `public/dashboard/`에 동기화하고 Vercel Production 재배포 완료. 운영 URL에서 `/dashboard/` 경고 카드 포함, `/api/review` 엣지케이스 응답(`edgeCaseWarning: true`) 확인 |
+| 2026-06-18 | 발표자료 9번 검증 장표 상세화 | `tests/test_cases.md` 기준으로 기준셋 38건, 실시간 재검증셋 15건, 엣지셋 5건, 질문 누수 검증 결과와 우선 보정 과제를 9번 장표에 반영하고 `v3` PPTX로 렌더링 확인 |
+| 2026-06-18 | 발표자료 참고디자인2 스타일 재구성 | `참고디자인2.jpg`의 흰 배경, 블랙 대형 타이포, 옐로우 원/바, 흑백 비주얼 패널 스타일을 반영해 10장짜리 `yellow_editorial_v4` PPTX를 새로 생성하고 주요 장표 렌더링 확인 |
+| 2026-06-18 | reference_style_v3 발표자료 보강 | 기존 `reference_style_v3` 디자인 기준으로 3페이지 이전에 비용계획 검토 업무 소개 장표를 추가하고, To-Be 동작방식 장표에 질문검수·대시보드 반영 이후 재무관리 담당자 HITL 검증 단계를 추가해 `v3_hitl` PPTX로 생성 |
+| 2026-06-18 | 참고디자인 기반 PDF 발표자료 생성 | 첨부 참고디자인의 흰 배경·블랙 타이포·옐로우 포인트 스타일로 최신 발표 흐름을 재구성하고, 업무소개 장표와 To-Be HITL 단계를 포함한 `yellow_editorial_v5` PPTX/PDF를 생성 및 주요 장표 미리보기 확인 |
 
 ## 7. 다음 작업 순서
 
-1. 배포 URL에서 학습데이터 로딩과 `/api/review` 호출이 실제 브라우저에서도 정상 동작하는지 최종 확인
-2. 발표용 대표 케이스 1~2건 선정
-3. 필요하면 재무관리 1차검토 분포(승인/감액/근거보완/반려/증액)를 발표 멘트용으로 요약
-4. `validation_dataset_plan.md` 기준으로 실제 기준셋 후보 목록 추출
-5. `tests/test_cases.md` 기준 1순위 이슈(`/api/review` 판정 보정 로직) 수정
+1. `yellow_editorial_v5.pdf` 기준으로 최종 발표 리허설 진행
+2. 정상/금액이슈/범위위반 대표 데모 케이스를 발표 순서에 맞게 확정
+3. 운영 또는 로컬 대시보드에서 `파일 업로드 → AI 분석 → 브리프 확인 → 재무관리 1차 판단` 시연 경로 최종 확인
+4. 후속 보정 과제로 `승인 + 높은 신뢰도` 케이스의 API 응답 질문 후보 제거를 더 강하게 적용
+5. Vercel 재배포는 사용자가 요청할 때만 수행

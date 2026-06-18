@@ -339,14 +339,22 @@ async function run() {
   }
 
   const edgeResults = [];
-  const edgeRows = buildEdgeCases();
+  const edgeRows = buildEdgeCases().map((edgeCase) => ({
+    ...edgeCase.request,
+    name: edgeCase.name,
+    expected: edgeCase.expected,
+  }));
   const edgeReviews = await runReviewsInBatches(edgeRows, 2);
   for (const { row: edgeCase, review } of edgeReviews) {
+    const warning = review.edgeCaseWarning || {};
     edgeResults.push({
       name: edgeCase.name,
       expected: edgeCase.expected,
       actual: review.aiLevel,
       confidence: review.aiConfidence,
+      edgeWarningPresent: warning.isEdgeCase === true,
+      edgeWarningType: warning.type || "",
+      edgeWarningMessage: warning.message || "",
       questions: review.questions || [],
     });
   }

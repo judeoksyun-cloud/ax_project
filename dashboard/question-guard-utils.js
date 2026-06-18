@@ -7,6 +7,12 @@
     root.QuestionGuardUtils = api;
   }
 }(typeof globalThis !== "undefined" ? globalThis : this, () => {
+  const GENERIC_PLACEHOLDER_QUESTIONS = new Set([
+    "전년 실적 수준에서 집행 가능 여부를 다시 한번 확인해 주세요.",
+    "P/Q/F 산식 중 변경된 항목이 있으면 표시해 주세요.",
+    "선택 항목이나 불용 가능 금액이 있으면 함께 알려 주세요.",
+  ]);
+
   function normalizeText(value) {
     return String(value || "").replace(/\s+/g, " ").trim();
   }
@@ -121,10 +127,22 @@
     const incoming = normalizeQuestionList(questions);
     const rewrittenQuestions = [];
     const droppedQuestions = [];
+    const requestType = normalizeText(request.requestType);
+    const isContextRichExisting = requestType === "기존" && (
+      /위탁|용역|수수료|외주|제작|라이선스|유지보수|조사|지급수수료/.test(
+        `${request.accountName || ""} ${request.workName || ""} ${request.workDescription || ""}`,
+      ) ||
+      review.aiLevel === "증액" ||
+      review.aiLevel === "감액"
+    );
 
     const screened = incoming.map((question) => {
       const rewritten = rewriteQuestion(question, request, review);
       if (!rewritten) {
+        droppedQuestions.push(question);
+        return "";
+      }
+      if (isContextRichExisting && GENERIC_PLACEHOLDER_QUESTIONS.has(rewritten)) {
         droppedQuestions.push(question);
         return "";
       }
